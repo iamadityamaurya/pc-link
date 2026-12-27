@@ -1,13 +1,16 @@
 import { useColorScheme } from 'react-native';
-const light = { bg: '#f3f5f4', card: '#ffffff', ink: '#10201c', soft: '#5a6964', line: '#d9dfdc', act: '#10201c', onAct: '#ffffff', cord: '#ff5a1f' };
-const dark: typeof light = { bg: '#0d1412', card: '#18231f', ink: '#e9f0ed', soft: '#94a39d', line: '#283631', act: '#e9f0ed', onAct: '#10201c', cord: '#ff5a1f' };
+export const ORANGE = '#ff5a1f';
+export const SKY = '#a9d6ff';
+export const DARK = '#17110e'; // text on orange and sky, in both themes
+const light = { bg: '#ffffff', card: '#f2eeeb', ink: DARK, soft: '#6b605a', line: '#ddd4ce', act: DARK, onAct: '#ffffff', cord: ORANGE };
+const dark: typeof light = { bg: '#120d0b', card: '#241b17', ink: '#fff4ee', soft: '#b8aaa2', line: '#44372f', act: '#fff4ee', onAct: DARK, cord: ORANGE };
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);
 /** Four sizes, two weights. */
 export const font = {
-  title: { fontFamily: 'SchibstedGrotesk_700Bold', fontSize: 32, lineHeight: 36, letterSpacing: -0.8 },
-  head: { fontFamily: 'SchibstedGrotesk_700Bold', fontSize: 19, lineHeight: 24, letterSpacing: -0.2 },
-  body: { fontFamily: 'SchibstedGrotesk_500Medium', fontSize: 16, lineHeight: 22 },
-  small: { fontFamily: 'SchibstedGrotesk_500Medium', fontSize: 13, lineHeight: 18 },
+  title: { fontFamily: 'Gabarito_800ExtraBold', fontSize: 44, lineHeight: 44, letterSpacing: -1.2 },
+  head: { fontFamily: 'Gabarito_800ExtraBold', fontSize: 24, lineHeight: 28, letterSpacing: -0.4 },
+  body: { fontFamily: 'Gabarito_600SemiBold', fontSize: 17, lineHeight: 23 },
+  small: { fontFamily: 'Gabarito_600SemiBold', fontSize: 14, lineHeight: 19 },
 };
 export const size = (n = 0) => { const u = ['B', 'KB', 'MB', 'GB', 'TB']; let i = 0; while (n >= 1000 && i < 4) { n /= 1000; i++; } return `${i && n < 10 ? n.toFixed(1) : Math.round(n)} ${u[i]}`; };
 export const day = (t: number) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });

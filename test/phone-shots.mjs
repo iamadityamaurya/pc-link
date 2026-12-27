@@ -15,5 +15,5 @@ const go = async (name, q, taps = [], dark = false, [width, height] = [390, 844]
   await cdp("Page.navigate", { url: "http://localhost:8795/" + q }); await sl(1100); for (const t of taps) { await tap(t); await sl(450); }
   fs.writeFileSync(`${OUT}/p-${name}.png`, Buffer.from((await cdp("Page.captureScreenshot")).result.data, "base64"));
 };
-await go("1-pair", "?link=unpaired"); await go("2-files", "", ["College"]); await go("3-photos", "", ["Photos"]); await go("4-share", "?busy", ["Share"]); await go("5-screen", "", ["Screen", "Show my"]); await go("6-failed", "?link=failed", [], true); await go("7-share-dark", "?busy", ["Share"], true); await go("8-viewer", "", ["Photos", "IMG_200"]); await go("9-wide", "", ["Screen", "Show my"], true, [844, 390]);
+await go("1-pair", "?link=unpaired"); await go("2-files", "", ["College"]); await go("3-photos", "", ["Photos"]); await go("4-share", "?busy", ["Share"]); await go("5-screen", "", ["Screen", "Watch"]); await go("6-failed", "?link=failed", [], true); await go("7-share-dark", "?busy", ["Share"], true); await go("8-viewer", "", ["Photos", "IMG_200"]); await go("9-wide", "", ["Screen", "Show my"], true, [844, 390]);
 ch.kill(); srv.close(); process.exit();

@@ -4,6 +4,7 @@
   "main": "index.ts",
   "dependencies": {
     "@config-plugins/react-native-webrtc": "^15.0.2",
+    "@expo-google-fonts/gabarito": "^0.4.2",
     "@expo-google-fonts/schibsted-grotesk": "^0.4.2",
     "@pc-link/core": "*",
     "expo": "~58.1.5",

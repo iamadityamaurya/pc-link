@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, FlatList, Pressable, RefreshControl, useWindowDimensions, View } from 'react-native';
 import { Image } from 'expo-image';
+import Svg, { Path } from 'react-native-svg';
 import { rpcList, rpcRecent, thumbUrl } from '../engine';
 import { messageOf, useStore } from '../store';
-import { day, size, useTheme } from '../theme';
+import { DARK, day, size, useTheme } from '../theme';
 import type { Item } from '../types';
-import { Button, Icon, Note, s, T } from './kit';
+import { Button, Icon, Note, Round, s, T, Tile } from './kit';
 
 function useItems(load: () => Promise<Item[]>) {
   const { link } = useStore();
@@ -35,19 +36,17 @@ export function Files({ open }: { open: (items: Item[], at: number) => void }) {
   const files = (items ?? []).filter((i) => !i.dir);
   return (
     <View style={s.page}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, minHeight: 56, gap: 4 }}>
-        {parts.length > 0 && <Pressable accessibilityRole="button" accessibilityLabel="Up one folder" hitSlop={12} onPress={() => go(up)} style={{ marginLeft: -8, padding: 4 }}><Icon name="back" color={c.ink} /></Pressable>}
-        <T kind="head" numberOfLines={1} style={{ flex: 1 }}>{parts.at(-1) ?? 'Folders on your PC'}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, minHeight: 64, gap: 14 }}>
+        {parts.length > 0 && <Round icon="back" label="Up one folder" onPress={() => go(up)} />}
+        <T kind="head" numberOfLines={1} style={{ flex: 1 }}>{parts.at(-1) ?? 'PC folders'}</T>
       </View>
-      {error ? <Note title="Could not open this" action={<Button label="Try again" onPress={again} />}>{error}</Note>
-        : items && !items.length ? <Note title={path === '/' ? 'Nothing shared yet' : 'This folder is empty'}>{path === '/' ? 'On the PC Link page on your computer, choose Share a folder.' : 'Files you put here on the PC show up in this list.'}</Note>
+      {error ? <Note icon="files" title="Could not open this" action={<Button label="Try again" onPress={again} />}>{error}</Note>
+        : items && !items.length ? <Note icon="files" title={path === '/' ? 'Nothing shared yet' : 'Empty folder'}>{path === '/' ? 'Share a folder on the PC page.' : undefined}</Note>
         : <FlatList data={items ?? []} keyExtractor={(i) => i.path} contentContainerStyle={{ paddingBottom: 24 }} refreshControl={<RefreshControl refreshing={false} onRefresh={again} tintColor={c.cord} colors={[c.cord]} />}
             renderItem={({ item: i }) => (
               <Pressable accessibilityRole="button" onPress={() => (i.dir ? go(i.path) : open(files, files.indexOf(i)))} style={({ pressed }) => [s.row, pressed && { backgroundColor: c.card }]}>
-                <View style={{ width: 48, height: 48, borderRadius: 10, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: i.dir ? 'transparent' : c.line }}>
-                  {i.dir ? <Icon name="files" color={c.ink} size={30} /> : i.kind === 'image' || i.kind === 'video' ? <Thumb item={i} side={48} /> : <T kind="small">{(i.name.includes('.') ? i.name.split('.').pop()! : 'file').slice(0, 4).toUpperCase()}</T>}
-                </View>
-                <View style={{ flex: 1 }}><T numberOfLines={1}>{i.name}</T>{!i.dir && <T kind="small" soft>{size(i.size)}, {day(i.time ?? 0)}</T>}</View>
+                <Tile icon={i.dir ? 'files' : undefined} tone={i.dir ? 'sky' : undefined}>{i.kind === 'image' || i.kind === 'video' ? <Thumb item={i} side={52} /> : <T kind="small">{(i.name.includes('.') ? i.name.split('.').pop()! : 'file').slice(0, 4).toUpperCase()}</T>}</Tile>
+                <View style={{ flex: 1 }}><T numberOfLines={1}>{i.name}</T>{!i.dir && <T kind="small" soft>{size(i.size)}, {day(i.time ?? 0)}</T>}</View>{i.dir && <Icon name="next" color={c.soft} size={20} />}
               </Pressable>)} />}
     </View>
   );
@@ -59,17 +58,17 @@ export function Photos({ open }: { open: (items: Item[], at: number) => void }) 
   const { items, error, again } = useItems(load);
   const { width } = useWindowDimensions();
   const cols = Math.max(3, Math.floor(width / 150));
-  const side = (width - (cols - 1) * 3) / cols;
-  if (error) return <Note title="Could not load these" action={<Button label="Try again" onPress={again} />}>{error}</Note>;
-  if (items && !items.length) return <Note title="No photos or videos yet">They come from the folders you share on your PC.</Note>;
+  const side = (width - 24 - (cols - 1) * 6) / cols;
+  if (error) return <Note icon="photos" title="Could not load these" action={<Button label="Try again" onPress={again} />}>{error}</Note>;
+  if (items && !items.length) return <Note icon="photos" title="No photos yet">Share a folder on the PC page.</Note>;
   return (
-    <FlatList key={cols} numColumns={cols} data={items ?? []} keyExtractor={(i) => i.path} columnWrapperStyle={{ gap: 3 }} contentContainerStyle={{ gap: 3 }} windowSize={7}
-      ListHeaderComponent={<View style={{ paddingHorizontal: 20, minHeight: 56, justifyContent: 'center' }}><T kind="head">Newest on your PC</T></View>}
+    <FlatList key={cols} numColumns={cols} data={items ?? []} keyExtractor={(i) => i.path} columnWrapperStyle={{ gap: 6 }} contentContainerStyle={{ gap: 6, paddingHorizontal: 12, paddingBottom: 12 }} windowSize={7}
+      ListHeaderComponent={<View style={{ paddingHorizontal: 8, minHeight: 58, justifyContent: 'center' }}><T kind="head">PC photos</T></View>}
       refreshControl={<RefreshControl refreshing={false} onRefresh={again} tintColor={c.cord} colors={[c.cord]} />}
       renderItem={({ item: i, index }) => (
-        <Pressable accessibilityRole="imagebutton" accessibilityLabel={i.name} onPress={() => open(items!, index)} style={{ width: side, height: side, backgroundColor: c.line }}>
+        <Pressable accessibilityRole="imagebutton" accessibilityLabel={i.name} onPress={() => open(items!, index)} style={{ width: side, height: side, borderRadius: 18, overflow: 'hidden', backgroundColor: c.card }}>
           <Thumb item={i} side={side} />
-          {i.kind === 'video' && <View style={{ position: 'absolute', left: 6, bottom: 6, backgroundColor: '#10201ccc', borderRadius: 6, paddingHorizontal: 7 }}><T kind="small" style={{ color: '#fff' }}>Video</T></View>}
+          {i.kind === 'video' && <View style={{ position: 'absolute', left: 8, bottom: 8, width: 30, height: 30, borderRadius: 15, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}><Svg width={16} height={16} viewBox="0 0 24 24"><Path d="M8 4l12 8-12 8z" fill={DARK} /></Svg></View>}
         </Pressable>)} />
   );
 }

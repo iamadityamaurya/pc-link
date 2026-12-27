@@ -34,7 +34,7 @@ export class TestPhone {
     return {
       hi: () => ({ now: Date.now() + 3600_000, model: this.name, battery: 72 }),
       list: async ({ path: p }, { json }) => void (await json(fs.readdirSync(real(p)).map((n) => item(real(p), n)))),
-      recent: async (_, { json }) => void (await json(fs.readdirSync(real("/Camera")).map((n) => ({ ...item(real("/Camera"), n), path: "/Camera/" + n })))),
+      recent: async (_, { json }) => void (await json(fs.readdirSync(real("/Camera")).filter((n) => !n.endsWith(".thumb")).map((n) => ({ ...item(real("/Camera"), n), path: "/Camera/" + n })))),
       info: ({ path: p }) => ({ ...item(path.dirname(real(p)), path.basename(p)) }),
       thumb: async ({ path: p }, { send }) => void (await send(fs.readFileSync(real(p).replace(/\.mp4$/, ".thumb").replace(/^(.*)\/Camera\/(.*)$/, "$1/Camera/$2")))),
       read: async ({ path: p, offset, length }, { send }) => { const h = fs.openSync(real(p)); const b = Buffer.alloc(length); const n = fs.readSync(h, b, 0, length, offset); fs.closeSync(h); await send(b.subarray(0, n)); },

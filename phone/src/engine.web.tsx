@@ -1,10 +1,11 @@
 /** Browser preview only: the same functions as engine.ts with made-up data. Never part of the phone app. */
 import { View } from 'react-native';
 import { get, say, set } from './store';
+import { pic as draw } from './pics';
 import type { Item, LinkState } from './types';
 
 const q = new URLSearchParams(location.search);
-const pic = (n: number) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="hsl(${n * 47} 45% 62%)"/><circle cx="${60 + ((n * 53) % 180)}" cy="90" r="34" fill="hsl(${n * 47 + 40} 80% 85%)"/><path d="M0 ${200 + (n % 3) * 15}L110 130L190 210L250 160L300 210V300H0z" fill="hsl(${n * 47 + 190} 35% 28%)"/></svg>`)}`;
+const pic = (n: number) => `data:image/svg+xml,${encodeURIComponent(draw(n))}`;
 const media: Item[] = Array.from({ length: 22 }, (_, i) => ({ name: i % 5 === 2 ? `Clip ${i}.mp4` : `IMG_20${i}.jpg`, path: `/Pictures/${i}`, size: 3.2e6 + i * 1e5, time: 1.79e12 - i * 9e7, kind: i % 5 === 2 ? 'video' : 'image' }));
 const tree: Record<string, Item[]> = {
   '/': ['Pictures', 'Films', 'College'].map((name) => ({ name, path: '/' + name, dir: true })),
