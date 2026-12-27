@@ -3,8 +3,10 @@ package dev.pclink.clip
 import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
+import android.content.Intent
 import android.os.Build
 import android.provider.MediaStore
+import android.provider.Settings
 import android.webkit.MimeTypeMap
 import java.io.File
 import expo.modules.kotlin.modules.Module
@@ -37,6 +39,12 @@ class ClipModule : Module() {
     Function("given") { synchronized(Companion) { given.also { given = null } } }
     /** Puts a finished file where the owner can find it: photos and videos in the gallery, the rest in Downloads. Needs no permission. False on Android 9 and older. */
     AsyncFunction("keep") { path: String, name: String -> context?.let { keep(it, File(path), name) } ?: false }
+    /** Whether copies go out by themselves. Only the owner can change that, in the Android settings. */
+    Function("auto") { context?.let { CopyService.on(it) } ?: false }
+    Function("openAuto") {
+      context?.let { it.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+      Unit
+    }
     Function("stay") { on: Boolean -> context?.let { StayService.want(it, on) } }
     Function("status") { text: String -> context?.let { StayService.say(it, text) } }
   }

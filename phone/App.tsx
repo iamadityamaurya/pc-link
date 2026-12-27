@@ -5,12 +5,13 @@ import { useFonts } from 'expo-font';
 import { Gabarito_600SemiBold } from '@expo-google-fonts/gabarito/600SemiBold';
 import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { connect, start } from './src/engine';
+import { connect, offerAuto, start } from './src/engine';
 import { useStore } from './src/store';
 import { DARK, ORANGE, useTheme } from './src/theme';
 import type { Item } from './src/types';
 import { Cord } from './src/ui/Cord';
 import { Files, Photos } from './src/ui/Files';
+import { How } from './src/ui/How';
 import { Button, Icon, Note, T } from './src/ui/kit';
 import { Pair } from './src/ui/Pair';
 import { Screen } from './src/ui/Screen';
@@ -29,6 +30,7 @@ function Main() {
   const open = useCallback((items: Item[], at: number) => setShown({ items, at }), []);
   const close = useCallback(() => setShown(null), []);
   useEffect(() => { void start(); }, []);
+  useEffect(() => { if (st.link !== 'linked') return; const t = setTimeout(offerAuto, 1200); return () => clearTimeout(t); }, [st.link]);
   const base = { flex: 1, backgroundColor: c.bg, paddingTop: pad.top, paddingBottom: pad.bottom };
   if (st.link === 'starting') return <View style={base} />;
   if (st.link === 'unpaired') return <View style={[base, { backgroundColor: ORANGE }]}><Pair /><StatusBar style="dark" /></View>;
@@ -55,6 +57,7 @@ function Main() {
         </View>
       </View>
       {shown && <Viewer items={shown.items} start={shown.at} close={close} />}
+      <How />
       <StatusBar style={shown ? 'light' : 'auto'} />
     </View>
   );

@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { addFolder, allowPhotos, cancelTransfer, pickAndSend, removeFolder, sendText, setClipboard, setStay, unpair } from '../engine';
+import { addFolder, allowPhotos, cancelTransfer, pickAndSend, removeFolder, sendText, setAuto, setClipboard, setStay, showHow, unpair } from '../engine';
 import { messageOf, say, useStore } from '../store';
 import { DARK, font, ORANGE, size, SKY, useTheme } from '../theme';
 import { Button, Card, Icon, Round, s, T, Tile, Toggle } from './kit';
 
+const askAuto = (on: boolean) => on ? showHow(true) : Alert.alert('Stop sending copies?', 'In the next screen, tap Installed apps, then PC Link copies, and turn it off.',
+  [{ text: 'Cancel' }, { text: 'Open settings', onPress: setAuto }]);
 export function Share() {
   const c = useTheme();
   const st = useStore();
@@ -35,6 +37,7 @@ export function Share() {
       </Card>}
       <Card>
         <Toggle icon="clip" label="Same clipboard" on={st.clipboard} set={setClipboard} />
+        {st.clipboard && <Toggle icon="send" label="Send my copies by themselves" on={st.auto} set={askAuto} />}
         <Toggle icon="stay" label="Stay linked when closed" on={st.stay} set={setStay} />
       </Card>
       <Card>

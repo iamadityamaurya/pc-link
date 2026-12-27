@@ -35,4 +35,8 @@ export const removeFolder = (_: string) => {};
 export const allowPhotos = async () => set({ photos: true });
 export const setStay = (stay: boolean) => set({ stay });
 export const setClipboard = (clipboard: boolean) => set({ clipboard });
+export const setAuto = () => set({ auto: !get().auto });
+export const openInfo = () => {};
+export const showHow = (how: boolean) => set({ how });
+export const offerAuto = () => { if (q.has('how')) showHow(true); };
 export const ScreenView = (_: { stream: unknown }) => <View style={{ flex: 1, backgroundColor: '#355070' }} />;

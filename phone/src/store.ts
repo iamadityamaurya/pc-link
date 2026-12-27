@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { State } from './types';
 
-let state: State = { link: 'starting', pcName: '', transfers: [], texts: [], folders: [], photos: false, clipboard: true, stay: true };
+let state: State = { link: 'starting', pcName: '', transfers: [], texts: [], folders: [], photos: false, clipboard: true, auto: false, how: false, stay: true };
 const heard = new Set<() => void>();
 export const get = () => state;
 export function set(part: Partial<State>) { state = { ...state, ...part }; heard.forEach((f) => f()); }

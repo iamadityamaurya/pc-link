@@ -1,12 +1,14 @@
 /** The app's own Android code, in modules/clip. */
 import { requireNativeModule } from 'expo';
 
-export type Given = { text: string; time: number; picked: boolean };
+export type Given = { text: string; time: number; picked: boolean; auto?: boolean };
 export const native = requireNativeModule<{
   /** Does not read the text, so Android shows no "pasted from your clipboard" message for it. Null while the app is not in front. */
   peek(): { time: number; text: boolean; secret: boolean } | null;
   text(): string | null;
   given(): Given | null;
+  auto(): boolean;
+  openAuto(): void;
   stay(on: boolean): void;
   status(text: string): void;
   addListener(event: 'wake' | 'give', f: () => void): unknown;

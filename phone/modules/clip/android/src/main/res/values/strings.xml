@@ -1,0 +1,5 @@
+<resources>
+  <string name="pclink_copies">PC Link copies</string>
+  <string name="pclink_copies_short">Send what you copy to your PC</string>
+  <string name="pclink_copies_about">PC Link uses this only to notice that you copied something. It then sends the copied text straight to your PC, encrypted. For that it sees only the names of buttons you tap and short messages. It stores nothing, and it skips copies that a password manager marks as secret.</string>
+</resources>
