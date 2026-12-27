@@ -6,6 +6,8 @@
  */
 export const PIECE = 60 * 1024;
 const HIGH = 2 * 1024 * 1024;
+/** One message must hold a whole copied text. Longer ones are left out, because half a text would be worse than none. */
+export const clipFits = (text) => text.length <= 200_000 && new TextEncoder().encode(JSON.stringify(text)).length <= 200_000;
 const user = (m) => Object.assign(new Error(m), { user: true });
 
 export class Rpc {

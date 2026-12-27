@@ -35,6 +35,7 @@ const port = Number(o.port);
 try { await serve(port); } catch (e) { console.error(e.code === "EADDRINUSE" ? `Port ${port} is in use. Is PC Link already running? Otherwise try --port ${port + 1}` : e.message); process.exit(1); }
 files.cleanParts().catch(() => {});
 link.connect();
+link.startClipboard();
 
 const page = `http://localhost:${port}/?key=${config.token}`;
 console.log(`\n  PC Link is on.\n\n  Control page   ${page}\n  Stop           Ctrl+C\n`);

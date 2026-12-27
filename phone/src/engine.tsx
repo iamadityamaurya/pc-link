@@ -3,4 +3,5 @@ export { start, pair, unpair, connect, rpcList, rpcRecent, sendText, startScreen
 export { thumbUrl, fileUrl } from './local';
 export { pickAndSend, saveToPhone, cancelTransfer } from './transfers';
 export { addFolder, removeFolder, allowPhotos } from './serve';
+export { setClipboard } from './clip';
 export { ScreenView } from './ScreenView';

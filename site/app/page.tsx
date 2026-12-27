@@ -10,7 +10,7 @@ const CAN = [
   ["Open PC folders on the phone", "Only the folders you choose. Videos play and seek straight from the PC, without copying them first."],
   ["Open phone photos on the PC", "They show up in the browser while the app is open. Save only the ones you want."],
   ["Send files both ways", "If the link drops halfway, the transfer continues where it stopped."],
-  ["Copy text across", "Send a link or a note, and it is ready to paste on the other side."],
+  ["One clipboard", "Copy text on one, open the app, and paste it on the other."],
   ["Watch the PC screen", "Live on the phone. Viewing only: the phone cannot click or type."],
 ];
 

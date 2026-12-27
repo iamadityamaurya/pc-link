@@ -32,4 +32,5 @@ export const cancelTransfer = (id: number) => set({ transfers: get().transfers.f
 export const addFolder = async () => {};
 export const removeFolder = (_: string) => {};
 export const allowPhotos = async () => set({ photos: true });
+export const setClipboard = (clipboard: boolean) => set({ clipboard });
 export const ScreenView = (_: { stream: unknown }) => <View style={{ flex: 1, backgroundColor: '#355070' }} />;

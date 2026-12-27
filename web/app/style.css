@@ -64,3 +64,4 @@ dialog { border:0; color:var(--ink); background:var(--card); padding:0; margin:a
 
 @media (max-width:860px) { .work, .pair { grid-template-columns:1fr; padding-inline:18px; } .pair { padding-block:32px; gap:32px; } .qr { max-width:320px; width:100%; } .link { padding-inline:18px; gap:12px; } .end strong { font-size:17px; } .rows button { grid-template-columns:44px minmax(0,1fr) 70px; } .rows small:last-child { display:none; } h1 { font-size:32px; } }
 @media (prefers-reduced-motion:reduce) { *, *::before { animation:none !important; transition:none !important; } }
+.switch { display:flex; gap:12px; align-items:start; cursor:pointer; } .switch span { display:grid; gap:2px; } .switch input { flex:none; width:20px; height:20px; margin:1px 0 0; accent-color:var(--cord); }

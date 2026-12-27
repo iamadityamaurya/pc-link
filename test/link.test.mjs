@@ -6,7 +6,11 @@ const big = crypto.randomBytes(20_000_000); fs.writeFileSync(T + "/share/big.bin
 fs.writeFileSync(T + "/phone/Docs/doc.bin", big.subarray(0, 5_000_000));
 const sha = (b) => crypto.createHash("sha256").update(b).digest("hex"); const sl = (ms) => new Promise((r) => setTimeout(r, ms));
 const signal = spawn("npx", ["wrangler", "dev", "--port", "8799", "--local"], { cwd: new URL("../signal", import.meta.url).pathname, stdio: "ignore", detached: true, env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" } });
-let pc, H; const env = { ...process.env, PCLINK_HOME: T + "/home", PCLINK_SCREEN_TEST: "1", PCLINK_SERVER: S };
+let pc, H; const env = { ...process.env, PCLINK_HOME: T + "/home", PCLINK_SCREEN_TEST: "1", PCLINK_SERVER: S, PATH: T + "/bin:" + process.env.PATH, DISPLAY: ":99", WAYLAND_DISPLAY: "" };
+// a stand-in clipboard, so that tests never touch the real one
+const BOARD = T + "/board"; fs.mkdirSync(T + "/bin"); fs.writeFileSync(BOARD, "from before"); fs.writeFileSync(BOARD + ".types", "UTF8_STRING");
+fs.writeFileSync(T + "/bin/xclip", `#!/bin/sh\ncase "$*" in *TARGETS*) cat "${BOARD}.types";; *-o*) cat "${BOARD}";; *) cat > "${BOARD}.new"; mv "${BOARD}.new" "${BOARD}";; esac\n`, { mode: 0o755 });
+const board = () => fs.readFileSync(BOARD, "utf8"); const copyOnPc = (t, types = "UTF8_STRING") => { fs.writeFileSync(BOARD + ".types", types); fs.writeFileSync(BOARD, t); };
 const api = (p, o = {}) => fetch(O + p, { ...o, headers: { ...H, Origin: O, ...o.headers } });
 const start = async () => { pc = spawn("node", ["pc/src/main.js", "--no-open", "--port", PORT], { cwd: new URL("..", import.meta.url).pathname, env, stdio: ["ignore", "pipe", "inherit"] }); for (let i = 0; i < 60; i++) { await sl(100); if (H && (await api("/api/browse?p=/").catch(() => 0)).ok) break; if (!H && fs.existsSync(T + "/home/config.json")) H = { Cookie: `pclink${PORT}=` + JSON.parse(fs.readFileSync(T + "/home/config.json")).token }; } };
 const pairLink = async () => (await (await api("/api/pair", { method: "POST" })).json()).link;
@@ -69,5 +73,18 @@ test("PC browser reads phone files, with ranges", async () => {
   const r = await api(`/api/phones/${id}/file?p=/Docs/doc.bin`, { headers: { Range: "bytes=1500000-1500009" } }); assert.equal(r.status, 206); assert.deepEqual(Buffer.from(await r.arrayBuffer()), big.subarray(1500000, 1500010)); assert.match(r.headers.get("content-disposition"), /attachment/);
 });
 test("PC browser sends a file and text", async () => { const r = await (await api(`/api/phones/${id}/send?name=a.bin&size=${big.length}`, { method: "POST", body: big })).json(); assert.equal(r.saved, "a.bin"); assert.equal(sha(fs.readFileSync(T + "/phone/Received/a.bin")), sha(big)); await api(`/api/phones/${id}/text`, { method: "POST", body: JSON.stringify({ text: "hi ✓" }) }); assert.deepEqual(phone.texts, ["hi ✓"]); });
+test("the clipboard is the same on both, and the newest copy wins", { skip: process.platform !== "linux" }, async () => {
+  const hour = () => Date.now() + 3600_000; // the phone's clock is an hour ahead
+  const seen = () => phone.clips.map((c) => c.text); const set = (clipboard) => api("/api/settings", { method: "POST", body: JSON.stringify({ clipboard }) });
+  assert.deepEqual(seen(), [], "what was there at the start stays on the PC");
+  copyOnPc("one ✓"); await sl(1500); assert.deepEqual(seen(), ["one ✓"]);
+  copyOnPc("password", "UTF8_STRING\nx-kde-passwordManagerHint"); await sl(1500); assert.deepEqual(seen(), ["one ✓"], "secrets stay");
+  assert.equal((await rpc.request("clip", { text: "two", at: hour() })).copied, true); assert.equal(board(), "two"); await sl(1500); assert.deepEqual(seen(), ["one ✓"], "no echo");
+  assert.equal((await rpc.request("clip", { text: "old", at: hour() - 60_000 })).copied, false); assert.equal(board(), "two");
+  assert.equal((await rpc.request("clip", { text: "x".repeat(200_001), at: hour() })).copied, false);
+  phone.close(); await sl(300); copyOnPc("while away"); await sl(1500); await phone.open(); rpc = await phone.link(); await sl(500); assert.equal(seen().at(-1), "while away"); assert.ok(Date.now() - phone.clips.at(-1).at > 500);
+  await set(false); copyOnPc("private"); await sl(1500); assert.equal((await rpc.request("clip", { text: "three", at: hour() })).copied, false); assert.equal(board(), "private");
+  await set(true); await sl(1300); assert.equal(seen().at(-1), "while away"); copyOnPc("last"); await sl(1500); assert.equal(seen().at(-1), "last");
+});
 test("screen stream starts and stops", { skip: process.platform !== "linux" }, async () => { let st = []; const j = rpc.request("screen", {}, { note: (r) => r.state && st.push(r.state) }); j.catch(() => {}); await sl(3500); assert.ok(phone.frames > 100, "packets " + phone.frames); rpc.cancel(j.id); await sl(700); const n = phone.frames; await sl(500); assert.equal(phone.frames, n); assert.ok(st.includes("streaming")); });
 test("a removed phone is cut off", async () => { await api(`/api/phones/${id}`, { method: "DELETE" }); await sl(500); assert.ok(rpc.closed); await assert.rejects(phone.link(), /not paired/); phone.close(); });

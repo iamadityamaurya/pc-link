@@ -37,4 +37,5 @@ The PC needs no installed app: one terminal command, then the browser. The phone
 
 ## Known limits
 - Without a relay some networks cannot connect. The app says so instead of hanging.
+- Android lets an app read the clipboard only while it is in front, so phone copies reach the PC when the app is opened.
 - Until step 2 the phone's files are reachable only while the app is open.

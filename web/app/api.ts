@@ -1,6 +1,6 @@
 export type Phone = { id: string; name: string; added: number; online: boolean; route?: "nearby" | "internet"; battery?: number; screen: boolean };
 export type Transfer = { id: number; phone: string; way: "in" | "out"; name: string; size: number; got: number; state: "running" | "done" | "stopped"; at: number };
-export type State = { name: string; server: { server: string; url: string }; receive: string; folders: { path: string; ok: boolean }[]; phones: Phone[]; transfers: Transfer[]; texts: { from: string; text: string; at: number }[] };
+export type State = { name: string; server: { server: string; url: string }; receive: string; folders: { path: string; ok: boolean }[]; phones: Phone[]; transfers: Transfer[]; texts: { from: string; text: string; at: number }[]; clipboard: { on: boolean; works: boolean | null } };
 export type Item = { name: string; path: string; dir?: boolean; size?: number; time?: number; kind?: "image" | "video" | "audio" | "file" };
 
 export async function call<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {

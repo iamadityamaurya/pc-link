@@ -164,7 +164,8 @@ function Texts({ s, phone, say }: { s: State; phone: Phone; say: (t: string) => 
   const send = () => call("POST", `phones/${phone.id}/text`, { text }).then(() => { setText(""); say(`Copied on ${phone.name}`); }, (e) => say(e.message));
   return (
     <section>
-      <h2>Text and links</h2>
+      <h2>Clipboard</h2>
+      <label className="switch"><input type="checkbox" role="switch" checked={s.clipboard.on} onChange={(e) => call("POST", "settings", { clipboard: e.target.checked }).catch((x) => say(x.message))} /><span>Same clipboard on both<small>{s.clipboard.works === false ? "What you copy on the phone arrives here. PC Link cannot see what you copy on this PC. On Linux, install xclip and start PC Link again." : "Copied text goes both ways. If the app on the phone is closed, open it once to catch up."}</small></span></label>
       <form onSubmit={(e) => { e.preventDefault(); if (text.trim()) send(); }}>
         <textarea aria-label="Text for the phone" rows={2} value={text} placeholder="Paste here to copy it on the phone" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && text.trim()) send(); }} />
         <button disabled={!phone.online || !text.trim()}>Copy to phone</button>

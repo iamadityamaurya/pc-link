@@ -21,6 +21,7 @@ export const state = () => ({
   folders: config.folders.map((p) => ({ path: p, ok: fs.existsSync(p) })),
   phones: config.phones.map(({ id, name, added }) => { const p = link.phones.get(id); return { id, name, added, online: Boolean(p), route: p?.route, battery: p?.about?.battery, screen: Boolean(p?.screen) }; }),
   transfers: link.transfers, texts: link.texts,
+  clipboard: { on: config.clipboard !== false, works: link.clipboard.works },
 });
 
 const json = (res, code, body) => { res.writeHead(code, { "Content-Type": "application/json", "Cache-Control": "no-store" }); res.end(JSON.stringify(body)); };
@@ -107,6 +108,7 @@ async function api(req, res, url) {
     const b = await body(req);
     if (b.name) config.name = String(b.name).slice(0, 40);
     if (b.receive) { if (!path.isAbsolute(b.receive)) fail("Give the full path"); config.receive = b.receive; }
+    if (typeof b.clipboard === "boolean") link.shareClipboard(b.clipboard);
     save(); link.events.emit("change");
     return json(res, 200, {});
   }

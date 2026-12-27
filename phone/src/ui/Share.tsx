@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, TextInput, View } from 'react-native';
-import { addFolder, allowPhotos, cancelTransfer, pickAndSend, removeFolder, sendText, unpair } from '../engine';
+import { Alert, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
+import { addFolder, allowPhotos, cancelTransfer, pickAndSend, removeFolder, sendText, setClipboard, unpair } from '../engine';
 import { messageOf, say, useStore } from '../store';
 import { font, size, useTheme } from '../theme';
 import { Button, T } from './kit';
@@ -21,6 +21,10 @@ export function Share() {
           <TextInput multiline accessibilityLabel="Text for the PC" placeholder="Text or link to copy on the PC" placeholderTextColor={c.soft} value={text} onChangeText={setText} style={[font.body, { flex: 1, color: c.ink, backgroundColor: c.card, borderColor: c.line, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, maxHeight: 140 }]} />
           <Button off={!on || !text.trim()} label="Copy" onPress={() => sendText(text).then((ok) => ok && setText(''))} />
         </View>
+      </View>
+      <View style={row}>
+        <View style={{ flex: 1 }}><T>Same clipboard on both</T><T kind="small" soft>Copied text goes both ways. Android pauses this app when it is closed, so open it once to catch up.</T></View>
+        <Switch accessibilityLabel="Same clipboard on both" value={st.clipboard} onValueChange={setClipboard} trackColor={{ true: c.cord, false: c.line }} thumbColor="#ffffff" />
       </View>
       {st.transfers.length > 0 && <View style={{ gap: 14 }}>
         <T kind="head">Transfers</T>

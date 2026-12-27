@@ -2,11 +2,11 @@
 import { EventEmitter } from "node:events";
 import WebSocket from "ws";
 import * as rtc from "node-datachannel";
-import { Rpc, receiveInto, roomOf, signClaim, seal, open, randomId, sameSecret, pairLink } from "@pc-link/core";
+import { Rpc, receiveInto, roomOf, signClaim, seal, open, randomId, sameSecret, pairLink, clipFits } from "@pc-link/core";
 import { config, save } from "./config.js";
 import * as files from "./files.js";
 import { startScreen } from "./screen.js";
-import { copy } from "./clipboard.js";
+import { copy, watch } from "./clipboard.js";
 
 export const events = new EventEmitter();
 export const phones = new Map(); // id -> Phone, only those with a live link
@@ -41,6 +41,35 @@ export function forget(id) {
   changed();
 }
 
+// ---- the clipboard, the same on this PC and its phones. The newest copy wins ----
+export const clipboard = { works: null }; // null until known
+const clip = { text: "", at: 0, has: new Set() }; // the newest copy, and the phones that have it
+const plain = (t) => t.replace(/\r\n/g, "\n");
+const setClip = (text, at, from) => { Object.assign(clip, { text: plain(text), at, has: new Set(from ? [from] : []) }); for (const p of phones.values()) giveClip(p); };
+function giveClip(p) {
+  const { text, at, has } = clip;
+  if (config.clipboard === false || !at || has.has(p.id)) return;
+  p.rpc.request("clip", { text, at }).then(() => has.add(p.id), () => {}); // tried again at the next link
+}
+async function takeClip({ id: from, skew }, { text, at: then }) {
+  if (config.clipboard === false || typeof text !== "string" || !text || !clipFits(text)) return { copied: false };
+  if (plain(text) === clip.text) { clip.has.add(from); return { copied: true }; }
+  const at = Math.min(Date.now(), Number(then) + skew) || 0;
+  if (at < clip.at) return { copied: false };
+  setClip(text, at, from);
+  return { copied: await copy(text) };
+}
+export function shareClipboard(on) {
+  config.clipboard = Boolean(on);
+  if (!on) Object.assign(clip, { text: "", at: 0, has: new Set() });
+  save();
+  changed();
+}
+export async function startClipboard() {
+  clipboard.works = await watch((text) => { if (config.clipboard !== false && plain(text) !== clip.text && clipFits(text)) setClip(text, Date.now()); });
+  changed();
+}
+
 // ---- one phone ----
 class Phone {
   constructor(entry, sid, say) {
@@ -49,6 +78,7 @@ class Phone {
     this.pid = randomId(12); // mine. Answers must name both
     this.say = (m) => say({ ...m, sid, pid: this.pid });
     this.live = false;
+    this.skew = 0; // this PC's clock minus the phone's
     const pc = (this.pc = new rtc.PeerConnection("phone", { iceServers: config.ice, maxMessageSize: 262144 }));
     pc.onLocalDescription((sdp, type) => this.say({ type, sdp, ice: config.ice }));
     pc.onLocalCandidate((candidate, mid) => this.say({ type: "candidate", candidate, mid }));
@@ -77,7 +107,7 @@ class Phone {
       const pair = pc.getSelectedCandidatePair();
       this.route = isPrivate(pair?.remote?.address) ? "nearby" : "internet";
       changed();
-      this.rpc.request("hi").then((r) => { this.about = { model: r.model, battery: r.battery }; changed(); }, () => {});
+      this.rpc.request("hi").then((r) => { this.about = { model: r.model, battery: r.battery }; if (Number.isFinite(r.now)) this.skew = Date.now() - r.now; changed(); }, () => {}).then(() => giveClip(this));
     });
     this.timer = setTimeout(() => this.close(), 45_000);
     pc.setLocalDescription();
@@ -90,7 +120,7 @@ class Phone {
   }
   handlers() {
     return {
-      hi: () => ({ name: config.name, os: process.platform, route: this.route }),
+      hi: () => ({ now: Date.now(), name: config.name, os: process.platform, route: this.route }),
       list: async ({ path }, { json }) => void (await json(await files.list(path || "/"))),
       recent: async (_, { json }) => void (await json(await files.recent())),
       info: ({ path }) => files.info(path),
@@ -114,6 +144,7 @@ class Phone {
         changed();
         return { copied };
       },
+      clip: (m) => takeClip(this, m),
       screen: async (_, { job, say }) => {
         let end;
         const over = new Promise((r) => (end = r));

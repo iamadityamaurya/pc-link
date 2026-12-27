@@ -8,6 +8,7 @@ import { Rpc, newBoxKeys, open, randomId, readPairLink, seal, useRandom } from '
 import { get, messageOf, say, set } from './store';
 import { handlers, loadShares } from './serve';
 import { startLocal } from './local';
+import { giveClip, setSkew, startClip } from './clip';
 import type { Item } from './types';
 
 useRandom((n: number) => Crypto.getRandomBytes(n));
@@ -34,6 +35,7 @@ export async function start() {
   if (!saved) await remember();
   await loadShares();
   await startLocal();
+  await startClip();
   AppState.addEventListener('change', (s) => { if (s === 'active' && pc && get().link !== 'linked') { retry = 3000; connect(); } });
   if (pc) { set({ pcName: pc.name }); connect(); } else set({ link: 'unpaired' });
 }
@@ -159,6 +161,8 @@ function wire(p: RTCPeerConnection, post: (v: object) => void) {
       retry = 3000;
       set({ link: 'linked', route: undefined });
       r.request('hi').then((h) => {
+        if (Number.isFinite(h.now)) setSkew(Date.now() - h.now);
+        void giveClip();
         set({ route: h.route, pcName: h.name });
         if (pc && pc.name !== h.name) { pc.name = h.name; remember(); }
       }, () => {});

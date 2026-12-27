@@ -15,6 +15,7 @@ export class Rpc {
 }
 export function receiveInto(sink: { write(b: Uint8Array, at: number): unknown }, size: number, start: number, ctx: Context): Promise<void>;
 export function sendFile(rpc: Rpc, f: { name: string; size: number; stamp?: string | number }, read: (at: number, n: number) => Promise<Uint8Array>, onProgress?: (got: number) => void): Promise<Reply> & { id: number };
+export function clipFits(text: string): boolean;
 export function encode(b: Uint8Array): string;
 export function decode(s: string): Uint8Array;
 export function useRandom(fill: (n: number) => Uint8Array): void;

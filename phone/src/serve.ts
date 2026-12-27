@@ -9,6 +9,7 @@ import { AssetField, MediaType, Query, Asset, getPermissionsAsync, requestPermis
 import { createVideoPlayer } from 'expo-video';
 import { receiveInto, type Context } from '@pc-link/core';
 import { get, say, set } from './store';
+import { takeClip } from './clip';
 import { incoming } from './receive';
 import { track } from './transfers';
 import type { Folder } from './types';
@@ -96,7 +97,7 @@ async function thumb(path: string) {
 }
 
 export const handlers = (about: { model: string; battery: () => Promise<number> }) => ({
-  hi: async () => ({ model: about.model, battery: await about.battery().catch(() => undefined) }),
+  hi: async () => ({ now: Date.now(), model: about.model, battery: await about.battery().catch(() => undefined) }),
   list: async ({ path }: { path: string }, { json }: Context) => {
     if (!String(path).split('/').some(Boolean)) return void (await json(get().folders.map((f) => ({ name: f.name, dir: true }))));
     const d = await find(path);
@@ -146,4 +147,5 @@ export const handlers = (about: { model: string; battery: () => Promise<number> 
     say('Text from the PC is on your clipboard');
     return { copied: true };
   },
+  clip: takeClip,
 });
