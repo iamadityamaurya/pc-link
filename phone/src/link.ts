@@ -8,7 +8,9 @@ import { Rpc, newBoxKeys, open, randomId, readPairLink, seal, useRandom } from '
 import { get, messageOf, say, set } from './store';
 import { handlers, loadShares } from './serve';
 import { startLocal } from './local';
-import { giveClip, setSkew, startClip } from './clip';
+import { giveClip, giveTapped, setSkew, startClip } from './clip';
+import { native } from './native';
+import { applyStay, startStay } from './stay';
 import type { Item } from './types';
 
 useRandom((n: number) => Crypto.getRandomBytes(n));
@@ -27,8 +29,9 @@ export let rpc: Rpc | null = null;
 export let screenStream: MediaStream | null = null;
 
 const remember = () => SecureStore.setItemAsync(STORE, JSON.stringify({ me, pc }));
-export async function start() {
-  if (me) return;
+let started: Promise<void> | undefined;
+export const start = () => (started ??= begin()); // the screen and the background service both call this
+async function begin() {
   const saved = JSON.parse((await SecureStore.getItemAsync(STORE)) || 'null');
   me = saved?.me ?? newBoxKeys();
   pc = saved?.pc ?? null;
@@ -36,7 +39,10 @@ export async function start() {
   await loadShares();
   await startLocal();
   await startClip();
+  await startStay();
   AppState.addEventListener('change', (s) => { if (s === 'active' && pc && get().link !== 'linked') { retry = 3000; connect(); } });
+  native.addListener('wake', wake);
+  void applyStay(Boolean(pc));
   if (pc) { set({ pcName: pc.name }); connect(); } else set({ link: 'unpaired' });
 }
 
@@ -76,10 +82,12 @@ export async function pair(text: string): Promise<void> {
   pc = to;
   await remember();
   set({ pcName: to.name });
+  void applyStay(true);
   connect();
 }
 export async function unpair(why?: string) {
   pc = null;
+  void applyStay(false);
   dropLink();
   await remember();
   set({ link: 'unpaired', pcName: '', why });
@@ -97,12 +105,25 @@ function dropLink() {
 function again(link: 'failed' | 'looking') {
   dropLink();
   set({ link });
-  if (AppState.currentState !== 'active') return; // comes back when the app is opened
+  if (AppState.currentState !== 'active' && !get().stay) return; // comes back when the app is opened
   timer = setTimeout(connect, retry);
   retry = Math.min(retry * 2, 60_000);
 }
+/** The phone woke up or changed networks. A link that looks alive may be gone by now, so it has to answer. */
+export async function wake() {
+  if (!pc || !get().stay) return;
+  const r = rpc;
+  if (r) {
+    const ok = await Promise.race([r.request('hi').then(() => true, () => false), new Promise((f) => setTimeout(() => f(false), 4000))]);
+    if (ok || rpc !== r) return;
+  } else if (Date.now() - tried < 8000) return; // already on it
+  retry = 3000;
+  connect();
+}
+let tried = 0;
 export function connect() {
   if (!pc) return;
+  tried = Date.now();
   const to = pc;
   dropLink();
   set({ link: 'looking', why: undefined });
@@ -162,7 +183,7 @@ function wire(p: RTCPeerConnection, post: (v: object) => void) {
       set({ link: 'linked', route: undefined });
       r.request('hi').then((h) => {
         if (Number.isFinite(h.now)) setSkew(Date.now() - h.now);
-        void giveClip();
+        void giveTapped().then(giveClip);
         set({ route: h.route, pcName: h.name });
         if (pc && pc.name !== h.name) { pc.name = h.name; remember(); }
       }, () => {});

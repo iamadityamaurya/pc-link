@@ -4,4 +4,5 @@ export { thumbUrl, fileUrl } from './local';
 export { pickAndSend, saveToPhone, cancelTransfer } from './transfers';
 export { addFolder, removeFolder, allowPhotos } from './serve';
 export { setClipboard } from './clip';
+export { setStay } from './stay';
 export { ScreenView } from './ScreenView';

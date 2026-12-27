@@ -12,7 +12,7 @@ Open your PC on your phone, and your phone on your PC. Files, photos, videos, te
 2. On an Android phone (8 or newer), install [pc-link.apk](https://github.com/iamadityamaurya/pc-link/releases/latest/download/pc-link.apk) and scan the code from the control page.
 3. On the control page, choose which PC folders to share. In the app, under Share, choose what the PC may open.
 
-The two share one clipboard for text: copy on one, paste on the other. Android pauses closed apps and lets only the open one read the clipboard, so open PC Link on the phone once to catch up. Copies that a password manager marks as secret are left out, and each side can turn it off. On Linux with GNOME or X11 this needs `xclip`, elsewhere `wl-clipboard`.
+The two share one clipboard for text: copy on one, paste on the other. What you copy on the PC arrives also when the app is closed. Android lets only the open app read the clipboard, so from the phone it takes one tap: select text and choose **Copy to PC**, or use the button in PC Link's notification. Opening the app also works. Copies that a password manager marks as secret are left out, and each side can turn it off. On Linux with GNOME or X11 this needs `xclip`, elsewhere `wl-clipboard`.
 
 Previews need `ffmpeg` on the PC. The live screen needs GStreamer with x264 on Linux, `ffmpeg` on Windows.
 

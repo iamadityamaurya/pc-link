@@ -6,5 +6,6 @@ export type State = {
   link: LinkState; pcName: string; route?: 'nearby' | 'internet'; why?: string;
   transfers: Transfer[]; texts: { text: string; at: number }[]; folders: Folder[]; photos: boolean;
   clipboard: boolean; // the same clipboard on phone and PC
+  stay: boolean; // keep the link while the app is closed
   said?: string;
 };

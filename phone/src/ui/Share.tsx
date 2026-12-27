@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, TextInput, View } from 'react-native';
-import { addFolder, allowPhotos, cancelTransfer, pickAndSend, removeFolder, sendText, setClipboard, unpair } from '../engine';
+import { addFolder, allowPhotos, cancelTransfer, pickAndSend, removeFolder, sendText, setClipboard, setStay, unpair } from '../engine';
 import { messageOf, say, useStore } from '../store';
 import { font, size, useTheme } from '../theme';
 import { Button, T } from './kit';
@@ -23,8 +23,12 @@ export function Share() {
         </View>
       </View>
       <View style={row}>
-        <View style={{ flex: 1 }}><T>Same clipboard on both</T><T kind="small" soft>Copied text goes both ways. Android pauses this app when it is closed, so open it once to catch up.</T></View>
+        <View style={{ flex: 1 }}><T>Same clipboard on both</T><T kind="small" soft>What you copy on {st.pcName} is ready to paste here. The other way, select text and choose Copy to PC, or use the button in the notification.</T></View>
         <Switch accessibilityLabel="Same clipboard on both" value={st.clipboard} onValueChange={setClipboard} trackColor={{ true: c.cord, false: c.line }} thumbColor="#ffffff" />
+      </View>
+      <View style={row}>
+        <View style={{ flex: 1 }}><T>Stay linked when closed</T><T kind="small" soft>Shows a small notification and uses some battery. {st.pcName} can also open what you share while this is on.</T></View>
+        <Switch accessibilityLabel="Stay linked when closed" value={st.stay} onValueChange={setStay} trackColor={{ true: c.cord, false: c.line }} thumbColor="#ffffff" />
       </View>
       {st.transfers.length > 0 && <View style={{ gap: 14 }}>
         <T kind="head">Transfers</T>
@@ -39,7 +43,7 @@ export function Share() {
       </View>}
       <View style={{ gap: 8 }}>
         <T kind="head">What {st.pcName} can open here</T>
-        <T soft kind="small">While this app is open. Your PC can look and copy, never change or delete.</T>
+        <T soft kind="small">{st.stay ? 'While linked, also when the app is closed.' : 'While this app is open.'} Your PC can look and copy, never change or delete.</T>
         <View style={row}><T>Photos and videos</T>{st.photos ? <T kind="small" soft>Shared</T> : <Button label="Allow" onPress={() => allowPhotos()} />}</View>
         {st.folders.map((f) => <View key={f.uri} style={row}><T numberOfLines={1} style={{ flex: 1 }}>{f.name}</T>{quiet('Stop sharing', f.name, () => removeFolder(f.uri))}</View>)}
         <Button label="Share a folder" onPress={() => addFolder().catch((e) => say(messageOf(e)))} />

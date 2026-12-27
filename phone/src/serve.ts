@@ -147,5 +147,5 @@ export const handlers = (about: { model: string; battery: () => Promise<number> 
     say('Text from the PC is on your clipboard');
     return { copied: true };
   },
-  clip: takeClip,
+  clip: (m: { text: string; at: number }) => takeClip(m),
 });

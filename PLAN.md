@@ -31,11 +31,11 @@ The PC needs no installed app: one terminal command, then the browser. The phone
 
 ## Steps
 1. Link, files both ways, transfers that resume, clipboard, PC screen on the phone. **This version.**
-2. Keep the phone reachable in the background (Android foreground service), phone notifications on the PC.
+2. Keep the phone linked while the app is closed (Android foreground service). **Done.** Phone notifications on the PC.
 3. Phone screen on the PC, optional own relay (TURN) for networks that block direct links.
 4. Mac, and an iPhone app with the smaller set iOS allows.
 
 ## Known limits
 - Without a relay some networks cannot connect. The app says so instead of hanging.
-- Android lets an app read the clipboard only while it is in front, so phone copies reach the PC when the app is opened.
-- Until step 2 the phone's files are reachable only while the app is open.
+- Android lets an app read the clipboard only while it is in front, so phone copies reach the PC with one tap, or when the app is opened.
+- The background service holds no wake lock. A sleeping phone may lose the link, and links again when it wakes.

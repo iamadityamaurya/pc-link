@@ -8,9 +8,9 @@ const RUN = `npx ${FILES}/pc-link.tgz`;
 
 const CAN = [
   ["Open PC folders on the phone", "Only the folders you choose. Videos play and seek straight from the PC, without copying them first."],
-  ["Open phone photos on the PC", "They show up in the browser while the app is open. Save only the ones you want."],
+  ["Open phone photos on the PC", "They show up in the browser while the two are linked, even with the app closed. Save only the ones you want."],
   ["Send files both ways", "If the link drops halfway, the transfer continues where it stopped."],
-  ["One clipboard", "Copy text on one, open the app, and paste it on the other."],
+  ["One clipboard", "Copy on the PC, paste on the phone, even with the app closed. From the phone it takes one tap."],
   ["Watch the PC screen", "Live on the phone. Viewing only: the phone cannot click or type."],
 ];
 
@@ -61,7 +61,7 @@ export default async function Page() {
           <ul className="prose">
             <li>This is an early version. It has been used on Linux. Windows should work but has not been tested, and Mac cannot show its screen yet.</li>
             <li>The same Wi-Fi works best. Some mobile networks block direct links, and PC Link then says so instead of sending files through a server.</li>
-            <li>The PC can open phone files only while the app is open.</li>
+            <li>To stay linked while the app is closed, Android shows a small notification. You can turn that off.</li>
             <li>Photo previews need <code>ffmpeg</code> on the PC. The live screen needs it on Windows, and GStreamer on Linux.</li>
             <li>There is no iPhone app.</li>
           </ul>
