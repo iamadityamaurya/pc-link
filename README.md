@@ -2,7 +2,7 @@
 
 Open your PC on your phone, and your phone on your PC. Files, photos, videos, text and the live PC screen, over a direct encrypted link. No account, and no app to install on the PC: it runs from the terminal and opens in the browser.
 
-**Early version.** See [PLAN.md](PLAN.md) for the design, limits and next steps.
+**[Website](https://pclink-app.vercel.app)**. **Early version.** See [PLAN.md](PLAN.md) for the design, limits and next steps.
 
 ## Use it
 1. On the PC, with [Node.js](https://nodejs.org) 20 or newer, run this. The control page opens in the browser:
