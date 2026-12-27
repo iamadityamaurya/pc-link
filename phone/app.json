@@ -3,13 +3,13 @@
     "name": "PC Link",
     "slug": "pc-link",
     "scheme": "pclink",
-    "version": "0.1.2",
+    "version": "0.1.3",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "android": {
       "package": "dev.pclink.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "backgroundColor": "#ff5a1f",
         "foregroundImage": "./assets/android-icon-foreground.png",
