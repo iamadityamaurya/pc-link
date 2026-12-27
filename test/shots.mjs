@@ -3,6 +3,14 @@ import { spawn } from "node:child_process"; import fs from "node:fs"; import Web
 const [D, OUT] = process.argv.slice(2); const sl = (ms) => new Promise((r) => setTimeout(r, ms)); const kids = [];
 const run = (c, a, o = {}) => { const k = spawn(c, a, { stdio: "ignore", detached: true, ...o }); kids.push(k); return k; };
 const cwd = new URL("..", import.meta.url).pathname;
+/** Lists visible texts with less contrast to their background than 4.5 to 1, the usual limit for small text. */
+const FAINT = `const cv=document.createElement("canvas").getContext("2d",{willReadFrequently:true});
+const rgb=(c)=>{cv.clearRect(0,0,1,1);cv.fillStyle=c;cv.fillRect(0,0,1,1);const d=cv.getImageData(0,0,1,1).data;return [d[0],d[1],d[2],d[3]/255]};
+const over=(a,b)=>[0,1,2].map(i=>a[i]*a[3]+b[i]*(1-a[3])).concat(1);
+const lum=(c)=>{const [r,g,b]=c.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*r+.7152*g+.0722*b};
+const out=[];for(const e of document.querySelectorAll("body *")){const t=[...e.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent.trim()).join(" ");if(!t||!e.checkVisibility({opacityProperty:true,visibilityProperty:true})||e.closest(":disabled,svg,script,style"))continue;
+const layers=[];for(let p=e;p;p=p.parentElement){const c=rgb(getComputedStyle(p).backgroundColor);if(c[3])layers.push(c);if(c[3]===1)break}let bg=[255,255,255,1];for(const l of layers.reverse())bg=over(l,bg);
+const a=lum(over(rgb(getComputedStyle(e).color),bg)),b=lum(bg),r=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(r<4.5)out.push(t.slice(0,30)+" "+r.toFixed(1))}return out.join(" | ")||"none"`;
 try {
   run("npx", ["wrangler", "dev", "--port", "8799", "--local"], { cwd: cwd + "signal", env: { ...process.env, WRANGLER_SEND_METRICS: "false", CI: "1" } });
   for (let i = 0; i < 100; i++) { if ((await fetch("http://localhost:8799").catch(() => 0)).ok) break; await sl(200); }
@@ -27,11 +35,17 @@ try {
   await fetch("http://localhost:8788/api/settings", { method: "POST", headers: { Cookie: "pclink8788=" + c.token, Origin: "http://localhost:8788" }, body: JSON.stringify({ receive: D + "/got" }) });
   await rpc.request("text", { text: "https://example.com/an-article-from-the-phone" }); await sendFile(rpc, { name: "holiday.zip", size: 2_000_000 }, async (a, b) => Buffer.alloc(b));
   sendFile(rpc, { name: "lecture-recording.mp4", size: 90_000_000 }, async (a, b) => { await sl(60); return Buffer.alloc(b); }).catch(() => {});
-  await sl(1500); await shot("2-recent"); await click("Folders"); await sl(400); await click("Documents"); await sl(500); await shot("3-files");
+  // the same phone, paired a second time, and not here now
+  const again = (await (await fetch("http://localhost:8788/api/pair", { method: "POST", headers: { Cookie: "pclink8788=" + c.token, Origin: "http://localhost:8788" } })).json()).link;
+  const old = new TestPhone(again, { dir: D + "/phone", name: "Galaxy S23" }); await old.open(); await old.pair(); old.close();
+  const faint = async (at) => console.log("hard to read,", at + ":", await ev(FAINT));
+  await sl(1500); await shot("2-recent"); await faint("light");
+  await click("Phone:"); await sl(300); await shot("8-menu"); await faint("menu"); await ev(`document.querySelector("#phones").hidePopover()`);
+  await click("Remove"); await sl(300); await shot("9-remove"); await faint("remove"); await click("Keep"); await click("Folders"); await sl(400); await click("Documents"); await sl(500); await shot("3-files");
   await click("Photos"); await sl(700); await ev(`document.querySelector(".grid button:has(em)").click()`); await sl(1500);
   console.log("video:", await ev(`const v=document.querySelector("video"); v.currentTime=20; await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)}); return JSON.stringify({t:v.currentTime,w:v.videoWidth,err:v.error?.message})`)); await shot("4-video");
   await ev(`document.querySelector("dialog").close()`); await click("Share a folder"); await sl(500); await shot("5-share"); await ev(`document.querySelector("dialog").close()`);
-  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await sl(300); await shot("6-dark");
-  await size(400, 860, true); await sl(400); await shot("7-narrow"); console.log("overflow:", await ev("return document.documentElement.scrollWidth>innerWidth"));
+  await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] }); await sl(300); await shot("6-dark"); await faint("dark"); await click("Phone:"); await sl(300); await shot("10-menu-dark"); await faint("menu, dark");
+  await ev(`document.querySelector("#phones").hidePopover()`); await size(400, 860, true); await sl(400); await shot("7-narrow"); console.log("overflow:", await ev("return document.documentElement.scrollWidth>innerWidth"));
   phone.close();
 } finally { for (const k of kids) try { process.kill(-k.pid); } catch {} setTimeout(() => process.exit(), 300); }

@@ -8,6 +8,7 @@ export default function Page() {
   const [s, setState] = useState<State | null>(null);
   const [lost, setLost] = useState("");
   const [pairing, setPairing] = useState(false);
+  const [leaving, setLeaving] = useState<Phone | null>(null);
   const [picked, setPicked] = useState<string | null>(null);
   const [said, say] = useState("");
   useEffect(() => {
@@ -27,13 +28,13 @@ export default function Page() {
     <>
       {lost && <div className="lost" role="alert">{lost}</div>}
       <header className={`link ${phone?.online ? "on" : ""}`}>
-        <div className="end"><Icon name="pc" /><strong>{s.name}</strong></div>
+        <div className="end"><Icon name="pc" /><strong title={s.name}>{s.name}</strong></div>
         <div className="mid">
           <Cord state={phone?.online ? "linked" : s.server.server === "online" ? "looking" : "cut"} busy={running?.way} />
           <span role="status">{!phone ? "" : phone.online ? (phone.route === "nearby" ? "Direct link" : "Direct over the internet") : s.server.server === "online" ? "Waiting for the phone" : "Offline"}</span>
         </div>
         <div className="end right">
-          {s.phones.length > 1 ? <select aria-label="Phone" value={phone?.id} onChange={(e) => setPicked(e.target.value)}>{s.phones.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select> : <strong>{phone?.name ?? "No phone"}</strong>}
+          {s.phones.length > 1 ? <PhoneMenu phones={s.phones} now={phone} pick={setPicked} /> : <strong>{phone?.name ?? "No phone"}</strong>}
           {phone?.online && phone.battery != null && <span className="cell" role="img" aria-label={`${phone.battery}% battery`}><i style={{ width: `${phone.battery}%` }} /></span>}
           <Icon name="phone" />
         </div>
@@ -48,11 +49,12 @@ export default function Page() {
             <Shared s={s} say={say} />
             <section>
               <h2>Phones<button className="round" aria-label="Pair another phone" title="Pair another phone" onClick={() => setPairing(true)}><Icon name="add" /></button></h2>
-              <ul className="plain">{s.phones.map((p) => <li key={p.id}><span className={p.online ? "badge sky" : "badge"}><Icon name="phone" /></span><span className="name"><b>{p.name}</b><small>{p.online ? "Linked" : `Paired ${day(p.added)}`}</small></span><button className="round" aria-label={`Remove ${p.name}`} title="Remove" onClick={() => confirm(`Remove ${p.name}? It will need a new code to connect again.`) && call("DELETE", `phones/${p.id}`)}><Icon name="close" /></button></li>)}</ul>
+              <ul className="plain">{s.phones.map((p) => <li key={p.id}><span className={p.online ? "badge sky" : "badge"}><Icon name="phone" /></span><span className="name"><b>{p.name}</b><small>{p.online ? "Linked" : `Paired ${day(p.added)}`}</small></span><button className="round" aria-label={`Remove ${p.name}`} title="Remove" onClick={() => setLeaving(p)}><Icon name="close" /></button></li>)}</ul>
             </section>
           </aside>
         </main>
       )}
+      {leaving && <Leave phone={leaving} close={() => setLeaving(null)} say={say} />}
       <div className="said" role="status">{said}</div>
     </>
   );
@@ -214,4 +216,33 @@ function Folders({ close, say }: { close: () => void; say: (t: string) => void }
       <div className="acts"><button className="main" disabled={!d} onClick={() => call("POST", "folders", { path: d!.at }).then(() => box.current?.close(), (e) => { setError(e.message); say(e.message); })}>Share {d?.at === "/" ? "whole computer" : d?.at.split(/[\\/]/).pop() || d?.at}</button><button onClick={() => box.current?.close()}>Cancel</button></div>
     </dialog>
   );
+}
+
+function Leave({ phone, close, say }: { phone: Phone; close: () => void; say: (m: string) => void }) {
+  const box = useRef<HTMLDialogElement>(null);
+  useEffect(() => { box.current?.showModal(); }, []);
+  return (
+    <dialog ref={box} className="ask" onClose={close} aria-label={`Remove ${phone.name}`}>
+      <h2>Remove {phone.name}?</h2>
+      <p>{phone.online ? "It is linked now." : `Paired ${day(phone.added)}, not linked now.`} To link it again, scan a new code.</p>
+      <div className="acts"><button autoFocus onClick={() => box.current?.close()}>Keep</button><button className="main" onClick={() => call("DELETE", `phones/${phone.id}`).then(() => box.current?.close(), (e) => say(e.message))}>Remove</button></div>
+    </dialog>
+  );
+}
+
+function PhoneMenu({ phones, now, pick }: { phones: Phone[]; now?: Phone; pick: (id: string) => void }) {
+  const menu = useRef<HTMLDivElement>(null);
+  const place = (e: { currentTarget: HTMLElement }) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    menu.current!.style.top = `${r.bottom + 12}px`;
+    menu.current!.style.right = `${Math.max(10, innerWidth - r.right - 12)}px`;
+  };
+  return <>
+    <button className="which" popoverTarget="phones" aria-label={`Phone: ${now?.name}. Choose another`} onClick={place}><strong>{now?.name}</strong><Icon name="open" /></button>
+    <div id="phones" popover="auto" ref={menu} className="menu">
+      {phones.map((p) => <button key={p.id} aria-pressed={p.id === now?.id} onClick={() => { pick(p.id); menu.current?.hidePopover(); }}>
+        <span className={p.online ? "badge sky" : "badge"}><Icon name="phone" /></span><span className="name"><b>{p.name}</b><small>{p.online ? "Linked" : `Not linked, paired ${day(p.added)}`}</small></span>
+      </button>)}
+    </div>
+  </>;
 }
