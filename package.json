@@ -1,0 +1,18 @@
+{
+  "name": "pc-link-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "core",
+    "pc",
+    "signal",
+    "web",
+    "phone",
+    "site"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "pack": "npm run build -w web && node scripts/pack.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+pc/ui/
+.wrangler/
+phone/android/
+phone/ios/
+.expo/
+*.apk
+.env
+dist/
+next-env.d.ts
+credentials.json
+*.jks
+*.keystore
+.vercel
