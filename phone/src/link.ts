@@ -10,6 +10,7 @@ import { handlers, loadShares } from './serve';
 import { startLocal } from './local';
 import { giveClip, giveTapped, setSkew, startClip } from './clip';
 import { native } from './native';
+import { moveOut } from './receive';
 import { applyStay, startStay } from './stay';
 import type { Item } from './types';
 
@@ -43,6 +44,7 @@ async function begin() {
   AppState.addEventListener('change', (s) => { if (s === 'active' && pc && get().link !== 'linked') { retry = 3000; connect(); } });
   native.addListener('wake', wake);
   void applyStay(Boolean(pc));
+  void moveOut();
   if (pc) { set({ pcName: pc.name }); connect(); } else set({ link: 'unpaired' });
 }
 

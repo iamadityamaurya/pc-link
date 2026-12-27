@@ -17,8 +17,8 @@ export function Screen() {
   const busy = live || state === 'starting' || state === 'asking';
   return (
     <View style={{ flex: 1, padding: wide ? 8 : 20, gap: 16, flexDirection: wide ? 'row' : 'column', justifyContent: 'center' }}>
-      <View style={{ aspectRatio: 16 / 9, ...(wide ? { height: '100%' } : { width: '100%' }), borderRadius: 32, overflow: 'hidden', backgroundColor: '#17110e', justifyContent: 'center', alignItems: live ? undefined : 'center' }}>
-        {live && screenStream ? <ScreenView stream={screenStream} /> : state === 'idle' ? <Icon name="screen" color="#ff5a1f" size={84} /> : <T style={{ color: '#fff', textAlign: 'center', padding: 24 }}>{WORDS[state] ?? state}</T>}
+      <View style={{ aspectRatio: 16 / 9, ...(wide ? { height: '100%' } : { width: '100%' }), borderRadius: 32, overflow: 'hidden', backgroundColor: live ? '#17110e' : '#a9d6ff', justifyContent: 'center', alignItems: live ? undefined : 'center' }}>
+        {live && screenStream ? <ScreenView stream={screenStream} /> : state === 'idle' ? <Icon name="screen" color="#17110e" size={84} /> : <T style={{ color: '#17110e', textAlign: 'center', padding: 24 }}>{WORDS[state] ?? state}</T>}
       </View>
       <View style={{ gap: 8, justifyContent: 'center' }}>
         <Button tone={busy ? 'plain' : 'main'} wide={!wide} off={link !== 'linked'} label={busy ? 'Stop' : 'Watch the PC'} onPress={() => { if (busy) { stopScreen(); setState('idle'); } else { setState('starting'); startScreen(setState); } }} />

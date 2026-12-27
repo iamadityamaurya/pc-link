@@ -10,4 +10,6 @@ export const native = requireNativeModule<{
   stay(on: boolean): void;
   status(text: string): void;
   addListener(event: 'wake' | 'give', f: () => void): unknown;
+  /** Moves nothing: copies a finished file to the gallery or Downloads. False when this Android is too old for it. */
+  keep(path: string, name: string): Promise<boolean>;
 }>('PcLinkClip');

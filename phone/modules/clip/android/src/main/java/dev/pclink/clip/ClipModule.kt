@@ -1,7 +1,12 @@
 package dev.pclink.clip
 
 import android.content.ClipboardManager
+import android.content.ContentValues
 import android.content.Context
+import android.os.Build
+import android.provider.MediaStore
+import android.webkit.MimeTypeMap
+import java.io.File
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
@@ -30,8 +35,31 @@ class ClipModule : Module() {
     Function("text") { textOf(clipboardOf(context)) }
     /** Text that the owner sent with one tap, once. */
     Function("given") { synchronized(Companion) { given.also { given = null } } }
+    /** Puts a finished file where the owner can find it: photos and videos in the gallery, the rest in Downloads. Needs no permission. False on Android 9 and older. */
+    AsyncFunction("keep") { path: String, name: String -> context?.let { keep(it, File(path), name) } ?: false }
     Function("stay") { on: Boolean -> context?.let { StayService.want(it, on) } }
     Function("status") { text: String -> context?.let { StayService.say(it, text) } }
+  }
+  private fun keep(c: Context, from: File, name: String): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
+    val mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(name.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+    val (place, folder) = when {
+      mime.startsWith("image/") -> MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "Pictures/PC Link"
+      mime.startsWith("video/") -> MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "Movies/PC Link"
+      else -> MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY) to "Download/PC Link"
+    }
+    val about = ContentValues().apply {
+      put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+      put(MediaStore.MediaColumns.MIME_TYPE, mime)
+      put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
+      put(MediaStore.MediaColumns.IS_PENDING, 1)
+    }
+    val to = c.contentResolver.insert(place, about) ?: return false
+    try {
+      c.contentResolver.openOutputStream(to)!!.use { out -> from.inputStream().use { it.copyTo(out, 1 shl 20) } }
+      c.contentResolver.update(to, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+    } catch (e: Exception) { c.contentResolver.delete(to, null, null); throw e }
+    return true
   }
   fun wake() = sendEvent("wake", emptyMap<String, Any>())
 

@@ -37,7 +37,7 @@ function Main() {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <View style={base}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginHorizontal: 12, marginTop: 8, marginBottom: 4, paddingHorizontal: 18, height: 80, borderRadius: 28, backgroundColor: linked ? ORANGE : c.card }}>
-          <T style={linked && { color: DARK }}>Phone</T><Cord /><T numberOfLines={1} style={[{ maxWidth: 116 }, linked && { color: DARK }]}>{st.pcName}</T>
+          <T style={linked && { color: DARK }}>Phone</T><Cord /><T style={linked && { color: DARK }}>PC</T>
         </View>
         <View style={{ flex: 1 }}>
           {!linked && tab !== 'send'
@@ -50,7 +50,7 @@ function Main() {
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', paddingTop: 8, paddingBottom: 6, paddingHorizontal: 8 }}>
           {TABS.map(([id, label]) => { const on = tab === id; return (
             <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => setTab(id)} style={{ flex: 1, alignItems: 'center', gap: 3 }}>
-              <View style={{ width: 64, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? ORANGE : 'transparent' }}><Icon name={id} color={on ? DARK : c.soft} /></View><T kind="small" soft={!on}>{label}</T>
+              <View key={String(on)} style={{ width: 64, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? ORANGE : 'transparent' }}><Icon name={id} color={on ? DARK : c.soft} /></View><T kind="small" soft={!on}>{label}</T>
             </Pressable>); })}
         </View>
       </View>

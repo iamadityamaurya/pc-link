@@ -38,11 +38,11 @@ export function Share() {
         <Toggle icon="stay" label="Stay linked when closed" on={st.stay} set={setStay} />
       </Card>
       <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center' }}><T kind="head" style={{ flex: 1 }}>{st.pcName} can open</T><Round icon="add" label="Share a folder" onPress={() => addFolder().catch((e) => say(messageOf(e)))} back={c.act} front={c.onAct} /></View>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}><T kind="head" style={{ flex: 1 }}>Your PC can open</T><Round icon="add" label="Share a folder" onPress={() => addFolder().catch((e) => say(messageOf(e)))} back={c.act} front={c.onAct} /></View>
         <View style={s.line}><Tile icon="photos" tone={st.photos ? 'sky' : undefined} /><T style={{ flex: 1 }}>Photos and videos</T>{st.photos ? <Icon name="check" color={c.ink} /> : <Pressable accessibilityRole="button" accessibilityLabel="Allow photos and videos" onPress={() => allowPhotos()} style={{ backgroundColor: c.act, borderRadius: 22, height: 44, paddingHorizontal: 18, justifyContent: 'center' }}><T style={{ color: c.onAct }}>Allow</T></Pressable>}</View>
-        {st.folders.map((f) => <View key={f.uri} style={s.line}><Tile icon="files" tone="sky" /><T numberOfLines={1} style={{ flex: 1 }}>{f.name}</T><Round icon="close" label={`Stop sharing ${f.name}`} onPress={() => removeFolder(f.uri)} back="transparent" front={c.soft} /></View>)}
+        {st.folders.map((f) => <View key={f.uri} style={s.line}><Tile icon="files" tone="sky" /><T numberOfLines={1} style={{ flex: 1 }}>{f.name.replace(/^[^:]*:/, '').split('/').pop() || f.name}</T><Round icon="close" label={`Stop sharing ${f.name}`} onPress={() => removeFolder(f.uri)} back="transparent" front={c.soft} /></View>)}
       </Card>
-      <Button wide label={`Unlink ${st.pcName}`} onPress={() => Alert.alert(`Unlink ${st.pcName}?`, 'You need a new code to link again.', [{ text: 'Keep' }, { text: 'Unlink', style: 'destructive', onPress: () => void unpair() }])} />
+      <Button wide label="Unlink" onPress={() => Alert.alert(`Unlink ${st.pcName}?`, 'You need a new code to link again.', [{ text: 'Keep' }, { text: 'Unlink', style: 'destructive', onPress: () => void unpair() }])} />
     </ScrollView>
   );
 }
