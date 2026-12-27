@@ -45,6 +45,7 @@ if (o.pair) {
 }
 let was = "";
 link.events.on("change", () => {
+  if (link.status.server === "connecting") return;
   const now = link.status.server + "|" + config.phones.filter((p) => link.phones.has(p.id)).map((p) => p.name).join(", ");
   if (now === was) return;
   was = now;
