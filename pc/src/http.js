@@ -101,6 +101,7 @@ async function api(req, res, url) {
     return json(res, 200, { ...p, qr: await QRCode.toString(p.link, { type: "svg", margin: 0, errorCorrectionLevel: "M" }) });
   }
   if (is("DELETE", "pair")) { link.stopPairing(); return json(res, 200, {}); }
+  if (is("POST", "quit")) { json(res, 200, {}); return link.events.emit("quit"); }
   if (is("GET", "browse")) return json(res, 200, await files.browse(q.get("p")));
   if (is("POST", "folders")) { files.share((await body(req)).path); link.events.emit("change"); return json(res, 200, {}); }
   if (is("DELETE", "folders")) { files.unshare(q.get("p")); link.events.emit("change"); return json(res, 200, {}); }
@@ -149,11 +150,11 @@ export function serve(port) {
       const held = (req.headers.cookie || "").split(/;\s*/).find((c) => c.startsWith(cookie + "="))?.slice(cookie.length + 1);
       const ok = Boolean(held) && same(held, config.token);
       if (url.pathname.startsWith("/api/")) {
-        if (!ok) return json(res, 401, { error: "Open the address shown in the terminal" });
+        if (!ok) return json(res, 401, { error: "Open PC Link from your apps menu, or the address shown in the terminal" });
         if (req.method !== "GET" && req.headers.origin !== url.origin) return json(res, 403, { error: "Wrong origin" });
         return await api(req, res, url);
       }
-      if (url.pathname === "/" && !ok) { res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Open the full address that PC Link shows in the terminal."); }
+      if (url.pathname === "/" && !ok) { res.writeHead(401, { "Content-Type": "text/plain; charset=utf-8" }); return res.end("Open PC Link from your apps menu, or the full address that it shows in the terminal."); }
       const f = path.join(UI, path.normalize(decodeURIComponent(url.pathname === "/" ? "/index.html" : url.pathname)));
       if (req.method !== "GET" || !f.startsWith(UI + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return json(res, 404, { error: "Not found" });
       res.writeHead(200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Cache-Control": f.includes("_next") ? "max-age=31536000, immutable" : "no-cache",

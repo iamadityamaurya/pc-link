@@ -1,0 +1,19 @@
+# Installs PC Link from scratch on each system, as a visitor of the website would.
+name: Install
+on: { push: { branches: [main, "try-*"], paths-ignore: ["phone/**", "**.md"] }, workflow_dispatch: {} }
+permissions: { contents: read }
+jobs:
+  install:
+    strategy: { fail-fast: false, matrix: { os: [windows-latest, macos-latest, ubuntu-latest] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env: { PCLINK_QUIET: "1", PCLINK_PACKAGE: "http://127.0.0.1:8793/pc-link.tgz" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm install --no-audit --no-fund -w core -w pc -w web
+      - run: npm run build -w web
+      - run: node -e "fs.cpSync('web/out','pc/ui',{recursive:true})"
+      - run: node scripts/pack.mjs
+      - run: node test/install.mjs

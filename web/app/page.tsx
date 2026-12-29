@@ -14,7 +14,7 @@ export default function Page() {
   useEffect(() => {
     const e = new EventSource("/api/events");
     e.onmessage = (m) => { setState(JSON.parse(m.data)); setLost(""); };
-    e.onerror = () => setLost("PC Link is not running. Start it again in the terminal, and this page comes back by itself.");
+    e.onerror = () => setLost("PC Link is not running. Start it from your apps menu, or in the terminal, and this page comes back by itself.");
     return () => e.close();
   }, []);
   useEffect(() => { if (said) { const t = setTimeout(() => say(""), 5000); return () => clearTimeout(t); } }, [said]);
