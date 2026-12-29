@@ -22,6 +22,7 @@ const { values: o, positionals: [cmd, arg] } = parseArgs({ allowPositionals: tru
 if (o.help) { console.log(HELP); process.exit(0); }
 
 const { config, save } = await import("./config.js");
+if (process.platform === "win32") delete process.env.PSModulePath; // set by a newer PowerShell, it breaks the built-in one that PC Link uses
 if (o.server) {
   if (!/^https:\/\/[^/\s]+$|^http:\/\/(localhost|127\.0\.0\.1|10\.[\d.]+|192\.168\.[\d.]+|172\.[\d.]+)(:\d+)?$/.test(o.server)) { console.error("The server must be an https address without a path."); process.exit(1); }
   config.server = o.server; save();

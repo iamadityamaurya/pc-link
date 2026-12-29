@@ -35,7 +35,9 @@
     $use = Join-Path $root 'node'
     if ($fresh) {
       Invoke-WebRequest -UseBasicParsing "$nodeFrom/$name.zip" -OutFile "$tmp\node.zip"
-      if ((Get-FileHash "$tmp\node.zip" -Algorithm SHA256).Hash -ne $sum) { throw 'The download is damaged. Please try again.' }
+      $file = [IO.File]::OpenRead("$tmp\node.zip")
+      try { $got = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($file)).Replace('-', '') } finally { $file.Dispose() }
+      if ($got -ne $sum) { throw 'The download is damaged. Please try again.' }
       & "$env:SystemRoot\System32\tar.exe" -xf "$tmp\node.zip" -C $tmp
       if ($LASTEXITCODE) { throw 'The download could not be unpacked.' }
       $use = Join-Path $tmp $name

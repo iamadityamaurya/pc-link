@@ -9,8 +9,8 @@ jobs:
     timeout-minutes: 15
     env: { PCLINK_QUIET: "1", PCLINK_PACKAGE: "http://127.0.0.1:8793/pc-link.tgz" }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with: { node-version: 24 }
       - run: npm install --no-audit --no-fund -w core -w pc -w web
       - run: npm run build -w web
