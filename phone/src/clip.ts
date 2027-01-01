@@ -8,7 +8,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as SecureStore from 'expo-secure-store';
 import { clipFits } from '@pc-link/core';
 import { rpc, wake } from './link';
-import { native, type Given } from './native';
+import { later, native, type Given } from './native';
 import { get, say, set } from './store';
 
 const STORE = 'pc-link-clip';
@@ -93,7 +93,7 @@ export async function takeClip({ text, at: then }: Clip, own = false) {
   if (!get().clipboard || typeof text !== 'string' || !text || !clipFits(text)) return { copied: false };
   const when = Math.min(Date.now(), Number(then) + (own ? 0 : skew)) || 0;
   // A copy that waited while the app was paused arrives just before Android lets the app look at the clipboard here.
-  if (Date.now() - when > 3000) for (let i = 0; i < 10 && !native.peek(); i++) await new Promise((r) => setTimeout(r, 150));
+  if (Date.now() - when > 3000) for (let i = 0; i < 10 && !native.peek(); i++) await new Promise<void>((r) => later(r, 150));
   const here = native.peek();
   if (!here && AppState.currentState !== 'active' && Date.now() - when > 10 * 60_000) { held = { text, at: when }; return { copied: false }; }
   const mine = here?.time ?? 0;

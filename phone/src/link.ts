@@ -9,7 +9,7 @@ import { get, messageOf, say, set } from './store';
 import { handlers, loadShares } from './serve';
 import { startLocal } from './local';
 import { giveClip, giveTapped, setSkew, startClip } from './clip';
-import { native } from './native';
+import { later, native, never } from './native';
 import { moveOut } from './receive';
 import { applyStay, startStay } from './stay';
 import type { Item } from './types';
@@ -24,7 +24,7 @@ let me: { pub: string; secret: string };
 let pc: Pc | null = null;
 let ws: WebSocket | null = null;
 let peer: RTCPeerConnection | null = null;
-let timer: ReturnType<typeof setTimeout> | undefined;
+let timer: number | undefined;
 let retry = 3000;
 export let rpc: Rpc | null = null;
 export let screenStream: MediaStream | null = null;
@@ -73,10 +73,10 @@ export async function pair(text: string): Promise<void> {
   try {
     await new Promise<void>((ok, no) => {
       const fail = (m: string) => no(Object.assign(new Error(m), { user: true }));
-      const t = setTimeout(() => fail('The PC did not answer. Check that PC Link is running on it.'), 15_000);
+      const t = later(() => fail('The PC did not answer. Check that PC Link is running on it.'), 15_000);
       openServer(to, {
         online: (yes) => (yes ? send({ type: 'pair', secret: q.secret, name: model }, to) : fail('That PC is not reachable right now.')),
-        message: (m) => { clearTimeout(t); if (m.type === 'paired') { to.name = m.name || 'PC'; ok(); } else if (m.type === 'refused') fail(m.why || 'The PC refused.'); },
+        message: (m) => { never(t); if (m.type === 'paired') { to.name = m.name || 'PC'; ok(); } else if (m.type === 'refused') fail(m.why || 'The PC refused.'); },
         closed: () => fail('Cannot reach the connection server.'),
       });
     });
@@ -97,7 +97,7 @@ export async function unpair(why?: string) {
 
 // ---- the link ----
 function dropLink() {
-  clearTimeout(timer);
+  never(timer);
   closeServer();
   const [p, r] = [peer, rpc];
   peer = rpc = screenStream = null;
@@ -108,7 +108,7 @@ function again(link: 'failed' | 'looking') {
   dropLink();
   set({ link });
   if (AppState.currentState !== 'active' && !get().stay) return; // comes back when the app is opened
-  timer = setTimeout(connect, retry);
+  timer = later(connect, retry);
   retry = Math.min(retry * 2, 60_000);
 }
 /** The phone woke up or changed networks. A link that looks alive may be gone by now, so it has to answer. */
@@ -116,7 +116,7 @@ export async function wake() {
   if (!pc || !get().stay) return;
   const r = rpc;
   if (r) {
-    const ok = await Promise.race([r.request('hi').then(() => true, () => false), new Promise((f) => setTimeout(() => f(false), 4000))]);
+    const ok = await Promise.race([r.request('hi').then(() => true, () => false), new Promise((f) => later(() => f(false), 4000))]);
     if (ok || rpc !== r) return;
   } else if (Date.now() - tried < 8000) return; // already on it
   retry = 3000;
@@ -135,13 +135,13 @@ export function connect() {
   openServer(to, {
     online: (yes) => {
       if (rpc) return;
-      if (!yes) { clearTimeout(timer); return set({ link: 'offline' }); }
+      if (!yes) { never(timer); return set({ link: 'offline' }); }
       peer?.close(); peer = null; waiting = [];
       sid = randomId(12);
       set({ link: 'looking' });
       send({ type: 'hello', sid }, to);
-      clearTimeout(timer);
-      timer = setTimeout(() => again('failed'), 25_000);
+      never(timer);
+      timer = later(() => again('failed'), 25_000);
     },
     message: async (m) => {
       if (m.type === 'refused') return m.unpaired ? void unpair(m.why) : again('failed');
@@ -180,7 +180,7 @@ function wire(p: RTCPeerConnection, post: (v: object) => void) {
     const ready = () => {
       if (peer !== p || rpc === r) return;
       rpc = r;
-      clearTimeout(timer);
+      never(timer);
       retry = 3000;
       set({ link: 'linked', route: undefined });
       r.request('hi').then((h) => {
@@ -189,7 +189,7 @@ function wire(p: RTCPeerConnection, post: (v: object) => void) {
         set({ route: h.route, pcName: h.name });
         if (pc && pc.name !== h.name) { pc.name = h.name; remember(); }
       }, () => {});
-      setTimeout(() => { if (rpc === r) closeServer(); }, 5000); // late candidates still get through
+      later(() => { if (rpc === r) closeServer(); }, 5000); // late candidates still get through
     };
     if (dc.readyState === 'open') ready(); else dc.addEventListener('open', ready);
   });

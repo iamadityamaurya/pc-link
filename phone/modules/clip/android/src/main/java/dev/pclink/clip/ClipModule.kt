@@ -5,6 +5,8 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
@@ -17,11 +19,12 @@ internal fun textOf(m: ClipboardManager?) = m?.primaryClip?.takeIf { it.itemCoun
 
 /** What expo-clipboard does not tell (when something was copied, and whether it was marked as secret), and running while the app is closed. */
 class ClipModule : Module() {
+  private val main = Handler(Looper.getMainLooper())
   private val context get() = appContext.reactContext
 
   override fun definition() = ModuleDefinition {
     Name("PcLinkClip")
-    Events("wake", "give")
+    Events("wake", "give", "timer")
     OnCreate { live = this@ClipModule }
     OnDestroy { if (live === this@ClipModule) live = null }
 
@@ -34,6 +37,8 @@ class ClipModule : Module() {
         )
       }
     }
+    /** A timer that also runs while the app is closed. Those of React Native follow the screen, which some phones stop for apps in the background. */
+    Function("later") { id: Int, ms: Double -> main.postDelayed({ sendEvent("timer", mapOf("id" to id)) }, ms.toLong()); Unit }
     Function("text") { textOf(clipboardOf(context)) }
     /** Text that the owner sent with one tap, once. */
     Function("given") { synchronized(Companion) { given.also { given = null } } }
