@@ -15,6 +15,8 @@ export const texts = []; // latest texts sent by phones
 const room = roomOf(config.sign.pub);
 const changed = () => events.emit("change");
 const isPrivate = (a) => /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.|127\.|::1$|fe80:|f[cd][0-9a-f]{2}:)/i.test(a || "");
+/** Two internet (IPv6) addresses of one home or hotspot: the first half is the same. */
+export const sameNet = (a, b) => { const half = (s) => { const [h, t] = String(s || "").split("::"); const g = h.split(":"); if (!s?.includes(":")) return; if (t !== undefined) while (g.length < 8 - (t ? t.split(":").length : 0)) g.push("0"); return g.slice(0, 4).map((x) => parseInt(x || "0", 16)).join(":"); }; const x = half(a); return Boolean(x) && x === half(b); };
 
 // ---- pairing: one code at a time, 5 minutes, 5 tries, used once ----
 let pairing = null;
@@ -105,7 +107,7 @@ class Phone {
       phones.set(this.id, this);
       if (old && old !== this) old.close();
       const pair = pc.getSelectedCandidatePair();
-      this.route = isPrivate(pair?.remote?.address) ? "nearby" : "internet";
+      this.route = isPrivate(pair?.remote?.address) || sameNet(pair?.local?.address, pair?.remote?.address) ? "nearby" : "internet";
       changed();
       this.rpc.request("hi").then((r) => { this.about = { model: r.model, battery: r.battery }; if (Number.isFinite(r.now)) this.skew = Date.now() - r.now; changed(); }, () => {}).then(() => giveClip(this));
     });
