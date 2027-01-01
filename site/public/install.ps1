@@ -1,5 +1,5 @@
 # Puts PC Link on this PC (Windows 10 or newer). No admin rights, and nothing outside your own folders.
-# Run it again to update. To take it away:  & ([scriptblock]::Create((irm https://pclink-app.vercel.app/install.ps1))) remove
+# Run it again to update. To take it away:  & ([scriptblock]::Create((irm https://pclink.adityamaurya.dev/install.ps1))) remove
 & {
   param([string]$What)
   $ErrorActionPreference = 'Stop'

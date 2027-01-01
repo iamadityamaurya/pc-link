@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { Copy } from "./copy";
 
-const AT = "https://pclink-app.vercel.app/install";
+const AT = "https://pclink.adityamaurya.dev/install";
 const ALL = [
   ["Windows", `irm ${AT}.ps1 | iex`, "Open the Start menu, type PowerShell and press Enter. Paste this there."],
   ["Mac", `curl -fsSL ${AT}.sh | sh`, "Press Cmd and Space, type Terminal and press Enter. Paste this there."],

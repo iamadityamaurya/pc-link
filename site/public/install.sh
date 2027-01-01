@@ -1,6 +1,6 @@
 #!/bin/sh
 # Puts PC Link on this PC (Linux or Mac). No admin rights, and nothing outside your own folders.
-# Run it again to update. To take it away:  curl -fsSL https://pclink-app.vercel.app/install.sh | sh -s remove
+# Run it again to update. To take it away:  curl -fsSL https://pclink.adityamaurya.dev/install.sh | sh -s remove
 set -eu
 
 main() {
@@ -39,7 +39,7 @@ main() {
   line=$(grep "node-v[0-9.]*-$os-$cpu\.tar\.gz\$" "$tmp/sums") || stop "There is no Node.js for this PC."
   sum=${line%% *}; file=${line##* }
   if [ "$(cat "$home/node/.sum" 2>/dev/null)" != "$sum" ]; then
-    get "$node_from/$file" "$tmp/node.tgz"
+    get "$node_from/$file" "$tmp/node.tgz" show
     if command -v sha256sum >/dev/null; then got=$(sha256sum "$tmp/node.tgz"); else got=$(shasum -a 256 "$tmp/node.tgz"); fi
     [ "${got%% *}" = "$sum" ] || stop "The download is damaged. Please try again."
     mkdir "$tmp/node"
@@ -67,6 +67,6 @@ main() {
   echo "Scan the code in your browser with the phone app. Later, open PC Link from your apps menu."
 }
 stop() { echo "$1" >&2; exit 1; }
-get() { if command -v curl >/dev/null; then curl -fsSL --retry 2 -o "$2" "$1"; else wget -qO "$2" "$1"; fi || stop "Could not download $1. Are you online?"; }
+get() { if command -v curl >/dev/null; then if [ "${3:-}" ] && [ -t 2 ]; then curl -fL --retry 2 --progress-bar -o "$2" "$1"; else curl -fsSL --retry 2 -o "$2" "$1"; fi; else wget -qO "$2" "$1"; fi || stop "Could not download $1. Are you online?"; }
 
 main "$@"

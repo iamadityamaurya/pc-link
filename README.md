@@ -2,18 +2,18 @@
 
 Open your PC on your phone, and your phone on your PC. Files, photos, videos, text and the live PC screen, over a direct encrypted link. No account, and it opens in the browser on the PC.
 
-**[Website](https://pclink-app.vercel.app)**. **Early version.** See [PLAN.md](PLAN.md) for the design, limits and next steps.
+**[Website](https://pclink.adityamaurya.dev)**. **Early version.** See [PLAN.md](PLAN.md) for the design, limits and next steps.
 
 ## Use it
 1. On the PC, run one command, once. The control page opens in the browser. From then on PC Link starts with the PC, and opens from the apps menu.
 
    Windows, in PowerShell:
 
-       irm https://pclink-app.vercel.app/install.ps1 | iex
+       irm https://pclink.adityamaurya.dev/install.ps1 | iex
 
    Mac and Linux, in a terminal:
 
-       curl -fsSL https://pclink-app.vercel.app/install.sh | sh
+       curl -fsSL https://pclink.adityamaurya.dev/install.sh | sh
 
 2. On an Android phone (8 or newer), install [pc-link.apk](https://github.com/iamadityamaurya/pc-link/releases/latest/download/pc-link.apk) and scan the code from the control page.
 3. On the control page, choose which PC folders to share. In the app, under Share, choose what the PC may open.
@@ -22,8 +22,8 @@ The two share one clipboard for text: copy on one, paste on the other. What you 
 
 It needs no admin rights, and brings its own copy of Node.js. Run the command again to update. To remove PC Link:
 
-    curl -fsSL https://pclink-app.vercel.app/install.sh | sh -s remove
-    & ([scriptblock]::Create((irm https://pclink-app.vercel.app/install.ps1))) remove
+    curl -fsSL https://pclink.adityamaurya.dev/install.sh | sh -s remove
+    & ([scriptblock]::Create((irm https://pclink.adityamaurya.dev/install.ps1))) remove
 
 To only try it, with Node.js 20 or newer: `npx https://github.com/iamadityamaurya/pc-link/releases/latest/download/pc-link.tgz`. It stops when you close the terminal.
 
