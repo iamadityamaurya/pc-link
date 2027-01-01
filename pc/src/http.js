@@ -6,13 +6,16 @@ import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import QRCode from "qrcode";
 import { sendFile } from "@pc-link/core";
-import { config, save } from "./config.js";
+import { config, DIR, save } from "./config.js";
+import { browse } from "./setup.js";
 import * as files from "./files.js";
 import * as link from "./link.js";
 
 const UI = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "ui");
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".json": "application/json" };
 const MEDIA = { jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", avif: "image/avif", bmp: "image/bmp", heic: "image/heic", mp4: "video/mp4", m4v: "video/mp4", mov: "video/mp4", webm: "video/webm", mkv: "video/x-matroska", "3gp": "video/3gpp", mp3: "audio/mpeg", m4a: "audio/mp4", flac: "audio/flac", ogg: "audio/ogg", opus: "audio/ogg", wav: "audio/wav", aac: "audio/aac" };
+const TEXT = /\.(txt|md|log|csv|tsv|json|xml|ya?ml|ini|srt|vtt|tex|c|h|cpp|java|kt|py|js|ts|css|sql|sh)$/i; // shown as plain text, never run
+const OFFICE = /\.(docx?|xlsx?|pptx?|od[tsp]|rtf|epub)$/i; // opened in the program this PC has for it. No macros, no programs
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash("sha256").update(a).digest(), crypto.createHash("sha256").update(b).digest());
 const { fail } = files;
 
@@ -35,7 +38,8 @@ const phone = (id) => link.phones.get(id) || fail("The phone is not connected. O
 /** Streams a phone's file block by block, so the browser can seek in a video without a copy of it. */
 async function file(req, res, p, at, saving) {
   const info = await p.rpc.request("info", { path: at });
-  const type = MEDIA[info.name.split(".").pop().toLowerCase()];
+  const pdf = /\.pdf$/i.test(info.name);
+  const type = pdf ? "application/pdf" : TEXT.test(info.name) ? "text/plain; charset=utf-8" : MEDIA[info.name.split(".").pop().toLowerCase()];
   let start = 0;
   let end = info.size - 1;
   const r = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
@@ -45,7 +49,7 @@ async function file(req, res, p, at, saving) {
     if (start > end) { res.writeHead(416, { "Content-Range": `bytes */${info.size}` }); return res.end(); }
   }
   const save = saving || !type; // anything that is not media is only ever downloaded, never shown
-  const h = { "Content-Type": save ? "application/octet-stream" : type, "Content-Length": end - start + 1, "Accept-Ranges": "bytes", "Cache-Control": "no-store", "Content-Security-Policy": "sandbox; default-src 'none'" };
+  const h = { "Content-Type": save ? "application/octet-stream" : type, "Content-Length": end - start + 1, "Accept-Ranges": "bytes", "Cache-Control": "no-store", "Content-Security-Policy": pdf && !save ? "frame-ancestors 'self'" : "sandbox; default-src 'none'" }; // browsers refuse to show a PDF in a sandbox. It runs in their own closed viewer
   if (ranged) h["Content-Range"] = `bytes ${start}-${end}/${info.size}`;
   if (save) h["Content-Disposition"] = "attachment; filename*=UTF-8''" + encodeURIComponent(info.name).replace(/['()*]/g, (c) => "%" + c.charCodeAt(0).toString(16));
   res.writeHead(ranged ? 206 : 200, h);
@@ -59,6 +63,27 @@ async function file(req, res, p, at, saving) {
     if (!res.write(bytes) && !gone) await new Promise((ok) => { res.once("drain", ok); res.once("close", ok); });
   }
   res.end();
+}
+
+/** Opens a phone's document in the program this PC has for it. The copy is temporary. */
+async function openHere(p, at) {
+  const info = await p.rpc.request("info", { path: at });
+  if (!OFFICE.test(info.name)) fail("Save this file to open it");
+  const dir = path.join(DIR, "open");
+  fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  for (const d of fs.readdirSync(dir)) if (Date.now() - fs.statSync(path.join(dir, d)).mtimeMs > 86400_000) fs.rmSync(path.join(dir, d), { recursive: true, force: true });
+  const f = path.join(fs.mkdtempSync(path.join(dir, "f-")), path.basename(info.name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_")));
+  const out = await fs.promises.open(f, "wx", 0o600);
+  try {
+    for (let pos = 0; pos < info.size; ) {
+      const { bytes } = await p.rpc.collect("read", { path: at, offset: pos, length: Math.min(1024 * 1024, info.size - pos) });
+      if (!bytes.length) fail("The file changed on the phone");
+      await out.write(bytes, 0, bytes.length, pos);
+      pos += bytes.length;
+    }
+  } finally { await out.close(); }
+  browse(f);
+  return {};
 }
 
 /** Sends the request body to the phone as a file. The phone says where to continue, and the part it has is skipped. */
@@ -128,6 +153,7 @@ async function api(req, res, url) {
       if (op === "file") return file(req, res, p, at, q.has("save"));
     }
     if (req.method === "POST" && op === "text") return json(res, 200, await p.rpc.request("text", { text: String((await body(req)).text || "").slice(0, 20_000) }));
+    if (req.method === "POST" && op === "open") return json(res, 200, await openHere(p, at));
     if (req.method === "POST" && op === "send") return json(res, 200, await send(req, p, q));
   }
   json(res, 404, { error: "Not found" });

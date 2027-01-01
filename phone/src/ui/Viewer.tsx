@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BackHandler, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { fileUrl, saveToPhone } from '../engine';
+import { fileUrl, look, saveToPhone } from '../engine';
 import { say } from '../store';
-import { size } from '../theme';
+import { DARK, size, SKY } from '../theme';
 import type { Item } from '../types';
 import { Button, Round, T } from './kit';
 
@@ -20,6 +20,9 @@ export function Viewer({ items, start, close }: { items: Item[]; start: number; 
   const pad = useSafeAreaInsets();
   const i = items[at];
   useEffect(() => { const b = BackHandler.addEventListener('hardwareBackPress', () => { close(); return true; }); return () => b.remove(); }, [close]);
+  const plain = i.kind === 'file' || !i.kind;
+  const openIt = useCallback((f: Item) => { if (!look(f)) setBad(true); }, []);
+  useEffect(() => { const f = items[start]; if (f.kind === 'file' || !f.kind) openIt(f); }, [items, start, openIt]); // tapped in the list, so it opens at once
   const go = (n: number) => { setBad(false); setAt(n); };
   const light = { color: '#fff4ee' };
   const big = i.kind === 'image' && (i.size ?? 0) > 60e6;
@@ -31,7 +34,8 @@ export function Viewer({ items, start, close }: { items: Item[]; start: number; 
         <View style={{ flex: 1 }}><T numberOfLines={1} style={light}>{i.name}</T><T kind="small" style={{ color: '#b8aaa2' }}>{size(i.size)}</T></View>
       </View>
       <View style={{ flex: 1 }} key={i.path}>
-        {bad || big || i.kind === 'file' || !i.kind ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}><T style={[light, { textAlign: 'center' }]}>{i.kind === 'file' ? 'Save it to open it.' : 'This phone cannot show this file. Save it instead.'}</T></View>
+        {plain && !bad ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 24 }}><View style={{ width: 120, height: 140, borderRadius: 32, backgroundColor: SKY, alignItems: 'center', justifyContent: 'center' }}><T kind="head" style={{ color: DARK }}>{(i.name.includes('.') ? i.name.split('.').pop()! : 'file').slice(0, 4).toUpperCase()}</T></View><View><Button tone="white" label="Open" onPress={() => openIt(i)} /></View></View>
+          : bad || big ? <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32 }}><T style={[light, { textAlign: 'center' }]}>{plain ? 'No app on this phone opens this file. You can still save it.' : 'This phone cannot show this file. Save it instead.'}</T></View>
           : i.kind === 'image' ? <Image source={fileUrl(i.path)} cachePolicy="none" contentFit="contain" style={{ flex: 1 }} onError={() => setBad(true)} />
           : <Player item={i} bad={() => setBad(true)} />}
       </View>

@@ -11,6 +11,7 @@
       <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
       <meta-data android:name="android.accessibilityservice" android:resource="@xml/pclink_copies" />
     </service>
+    <provider android:name="dev.pclink.clip.LookProvider" android:authorities="${applicationId}.look" android:exported="false" android:grantUriPermissions="true" />
     <receiver android:name="dev.pclink.clip.BootReceiver" android:exported="false">
       <intent-filter>
         <action android:name="android.intent.action.BOOT_COMPLETED" />

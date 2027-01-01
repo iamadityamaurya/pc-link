@@ -125,6 +125,14 @@ function Thumb({ phone, item }: { phone: string; item: Item }) {
   return bad ? <span className="bad">{item.name}</span> : <img loading="lazy" decoding="async" src={url(phone, "thumb", item.path)} alt={item.name} onError={() => setBad(true)} />;
 }
 
+// the same lists as in pc/src/http.js
+const TEXT = /\.(txt|md|log|csv|tsv|json|xml|ya?ml|ini|srt|vtt|tex|c|h|cpp|java|kt|py|js|ts|css|sql|sh)$/i;
+const OFFICE = /\.(docx?|xlsx?|pptx?|od[tsp]|rtf|epub)$/i;
+function OpenHere({ phone, item }: { phone: string; item: Item }) {
+  const [said, setSaid] = useState("");
+  const open = () => { setSaid("Opening"); call("POST", `phones/${phone}/open?p=${encodeURIComponent(item.path)}`).then(() => setSaid("Opened on this PC"), (e) => setSaid(e.message)); };
+  return <div className="here"><Badge name={item.name} kind={item.kind} /><button className="main" disabled={said === "Opening"} onClick={open}>Open</button><p role="status">{said}</p></div>;
+}
 function Viewer({ phone, items, at, go }: { phone: string; items: Item[]; at: number; go: (n: number | null) => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const [bad, setBad] = useState(false);
@@ -136,7 +144,10 @@ function Viewer({ phone, items, at, go }: { phone: string; items: Item[]; at: nu
     <dialog ref={box} className="viewer" onClose={() => go(null)} aria-label={i.name} onKeyDown={(e) => { if ((e.target as HTMLElement).tagName === "VIDEO") return; if (e.key === "ArrowLeft" && at) go(at - 1); if (e.key === "ArrowRight" && at < items.length - 1) go(at + 1); }}>
       <div className="bar"><span><b>{i.name}</b><small>{size(i.size ?? 0)}</small></span><a className="button main" href={url(phone, "file", i.path, true)} download><Icon name="save" />Save</a><button className="round" aria-label="Close" onClick={() => box.current?.close()}><Icon name="close" /></button></div>
       <div className="stage" key={i.path}>
-        {bad || i.kind === "file" ? <p>{i.kind === "file" ? "Save it to open it." : "This browser cannot show this format. Save it instead."}</p>
+        {i.kind === "file" && /\.pdf$/i.test(i.name) ? <iframe src={src} title={i.name} />
+          : i.kind === "file" && TEXT.test(i.name) && (i.size ?? 0) < 5e6 ? <iframe className="text" src={src} title={i.name} sandbox="" />
+          : i.kind === "file" && OFFICE.test(i.name) ? <OpenHere phone={phone} item={i} />
+          : bad || i.kind === "file" ? <p>{i.kind === "file" ? "Save it to open it." : "This browser cannot show this format. Save it instead."}</p>
           : i.kind === "image" ? <img src={src} alt={i.name} onError={() => setBad(true)} /> : i.kind === "video" ? <video src={src} controls autoPlay onError={() => setBad(true)} /> : <audio src={src} controls autoPlay onError={() => setBad(true)} />}
       </div>
       <div className="bar low"><button className="round" aria-label="Previous" disabled={!at} onClick={() => go(at - 1)}><Icon name="back" /></button><small>{at + 1} of {items.length}</small><button disabled={at === items.length - 1} className="round" aria-label="Next" onClick={() => go(at + 1)}><Icon name="next" /></button></div>

@@ -5,6 +5,8 @@
 import TcpSocket from 'react-native-tcp-socket';
 import { randomId } from '@pc-link/core';
 import { need } from './link';
+import { native } from './native';
+import type { Item } from './types';
 
 const TYPES: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', heic: 'image/heic', bmp: 'image/bmp', mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', '3gp': 'video/3gpp', mp3: 'audio/mpeg', m4a: 'audio/mp4', flac: 'audio/flac', ogg: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', aac: 'audio/aac' };
 const BLOCK = 512 * 1024;
@@ -63,5 +65,7 @@ async function answer(s: Socket, head: string, token: string) {
   }
   if (!s.destroyed) s.end();
 }
+/** Opens a PC file in another app. Parts come when that app asks, so a large file opens at once. False when no app can show it. */
+export const look = (i: Item) => native.look(fileUrl(i.path), i.name, i.size ?? 0);
 export const thumbUrl = (path: string) => `${base}/thumb?p=${encodeURIComponent(path)}`;
 export const fileUrl = (path: string) => `${base}/file?p=${encodeURIComponent(path)}`;

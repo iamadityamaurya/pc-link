@@ -27,6 +27,7 @@ export const startScreen = (on: (s: string) => void) => { screenStream = {}; set
 export const stopScreen = () => {};
 export const thumbUrl = (p: string) => pic(Number(p.split('/').pop()) || 0);
 export const fileUrl = thumbUrl;
+export const look = (i: Item) => !/recording|docx/.test(i.name);
 export const pickAndSend = async () => {};
 export const saveToPhone = (_: Item) => {};
 export const cancelTransfer = (id: number) => set({ transfers: get().transfers.filter((t) => t.id !== id) });

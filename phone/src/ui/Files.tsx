@@ -24,7 +24,8 @@ function useItems(load: () => Promise<Item[]>) {
 }
 const Thumb = ({ item, side }: { item: Item; side: number }) => <Image source={thumbUrl(item.path)} cachePolicy="memory" recyclingKey={item.path} contentFit="cover" style={{ width: side, height: side }} />;
 
-export function Files({ open }: { open: (items: Item[], at: number) => void }) {
+/** `covered`: a file is shown on top, so the back button is not for this list. */
+export function Files({ open, covered }: { open: (items: Item[], at: number) => void; covered: boolean }) {
   const c = useTheme();
   const [path, setPath] = useState('/');
   const load = useCallback(() => rpcList(path), [path]);
@@ -32,7 +33,7 @@ export function Files({ open }: { open: (items: Item[], at: number) => void }) {
   const go = (p: string) => { clear(); setPath(p); };
   const parts = path.split('/').filter(Boolean);
   const up = '/' + parts.slice(0, -1).join('/');
-  useEffect(() => { const b = BackHandler.addEventListener('hardwareBackPress', () => { if (path === '/') return false; go(up); return true; }); return () => b.remove(); });
+  useEffect(() => { if (covered) return; const b = BackHandler.addEventListener('hardwareBackPress', () => { if (path === '/') return false; go(up); return true; }); return () => b.remove(); });
   const files = (items ?? []).filter((i) => !i.dir);
   return (
     <View style={s.page}>

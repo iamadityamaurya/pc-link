@@ -72,6 +72,15 @@ test("PC browser reads phone files, with ranges", async () => {
   assert.equal(sha(Buffer.from(await (await api(`/api/phones/${id}/file?p=/Docs/doc.bin`)).arrayBuffer())), sha(big.subarray(0, 5_000_000)));
   const r = await api(`/api/phones/${id}/file?p=/Docs/doc.bin`, { headers: { Range: "bytes=1500000-1500009" } }); assert.equal(r.status, 206); assert.deepEqual(Buffer.from(await r.arrayBuffer()), big.subarray(1500000, 1500010)); assert.match(r.headers.get("content-disposition"), /attachment/);
 });
+test("PDF and text show in the page, documents open on the PC, and nothing else does", { skip: process.platform !== "linux" }, async () => {
+  const docs = { "a.pdf": "%PDF-1.4", "a.txt": "<b>hi</b>", "a.html": "<script>1</script>", "a b.docx": "doc", "run.desktop": "x", "a.docm": "x" }; for (const [n, v] of Object.entries(docs)) fs.writeFileSync(`${T}/phone/Docs/${n}`, v);
+  const head = async (n, save = "") => { const r = await api(`/api/phones/${id}/file?p=/Docs/${n}${save}`); await r.arrayBuffer(); return [r.headers.get("content-type"), r.headers.get("content-disposition")?.slice(0, 10), /sandbox/.test(r.headers.get("content-security-policy"))]; };
+  assert.deepEqual(await head("a.pdf"), ["application/pdf", undefined, false]); assert.deepEqual(await head("a.pdf", "&save=1"), ["application/octet-stream", "attachment", true]);
+  assert.deepEqual(await head("a.txt"), ["text/plain; charset=utf-8", undefined, true]); assert.deepEqual(await head("a.html"), ["application/octet-stream", "attachment", true]);
+  fs.writeFileSync(T + "/bin/xdg-open", `#!/bin/sh\nprintf %s "$1" > "${T}/opened"\n`, { mode: 0o755 }); const open = (n) => api(`/api/phones/${id}/open?p=${encodeURIComponent("/Docs/" + n)}`, { method: "POST" });
+  for (const n of ["run.desktop", "a.docm", "a.html"]) assert.equal((await open(n)).status, 400); assert.ok(!fs.existsSync(T + "/opened"));
+  assert.equal((await open("a b.docx")).status, 200); await sl(400); const at = fs.readFileSync(T + "/opened", "utf8"); assert.match(at, /home\/open\/f-\w+\/a b\.docx$/); assert.equal(fs.readFileSync(at, "utf8"), "doc");
+});
 test("PC browser sends a file and text", async () => { const r = await (await api(`/api/phones/${id}/send?name=a.bin&size=${big.length}`, { method: "POST", body: big })).json(); assert.equal(r.saved, "a.bin"); assert.equal(sha(fs.readFileSync(T + "/phone/Received/a.bin")), sha(big)); await api(`/api/phones/${id}/text`, { method: "POST", body: JSON.stringify({ text: "hi ✓" }) }); assert.deepEqual(phone.texts, ["hi ✓"]); });
 test("the clipboard is the same on both, and the newest copy wins", { skip: process.platform !== "linux" }, async () => {
   const hour = () => Date.now() + 3600_000; // the phone's clock is an hour ahead

@@ -39,6 +39,10 @@ class ClipModule : Module() {
     Function("given") { synchronized(Companion) { given.also { given = null } } }
     /** Puts a finished file where the owner can find it: photos and videos in the gallery, the rest in Downloads. Needs no permission. False on Android 9 and older. */
     AsyncFunction("keep") { path: String, name: String -> context?.let { keep(it, File(path), name) } ?: false }
+    /** Opens a PC file in another app, without saving it. False when no app can show it. */
+    Function("look") { url: String, name: String, size: Double ->
+      try { context?.let { LookProvider.open(appContext.currentActivity ?: it, url, name, size.toLong()) } != null } catch (_: android.content.ActivityNotFoundException) { false }
+    }
     /** Whether copies go out by themselves. Only the owner can change that, in the Android settings. */
     Function("auto") { context?.let { CopyService.on(it) } ?: false }
     Function("openAuto") {

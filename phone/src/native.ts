@@ -7,6 +7,7 @@ export const native = requireNativeModule<{
   peek(): { time: number; text: boolean; secret: boolean } | null;
   text(): string | null;
   given(): Given | null;
+  look(url: string, name: string, size: number): boolean;
   auto(): boolean;
   openAuto(): void;
   stay(on: boolean): void;

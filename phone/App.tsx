@@ -46,7 +46,7 @@ function Main() {
             ? st.link === 'offline' ? <Note icon="screen" title={`${st.pcName} is offline`}>Start PC Link on it.</Note>
               : st.link === 'failed' ? <Note icon="stay" title="This network blocks direct links" action={<Button tone="main" icon="retry" label="Try again" onPress={connect} />}>Join the same Wi-Fi as the PC.</Note>
               : <Note icon="stay" title="Looking for your PC" />
-            : tab === 'files' ? <Files open={open} /> : tab === 'photos' ? <Photos open={open} /> : tab === 'send' ? <Share /> : <Screen />}
+            : tab === 'files' ? <Files open={open} covered={Boolean(shown)} /> : tab === 'photos' ? <Photos open={open} /> : tab === 'send' ? <Share /> : <Screen />}
         </View>
         {st.said ? <View pointerEvents="none" style={{ position: 'absolute', left: 20, right: 20, bottom: pad.bottom + 84, alignItems: 'center' }}><View style={{ backgroundColor: c.act, borderRadius: 28, paddingHorizontal: 24, paddingVertical: 14 }}><T accessibilityLiveRegion="polite" style={{ color: c.onAct }}>{st.said}</T></View></View> : null}
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', paddingTop: 8, paddingBottom: 6, paddingHorizontal: 8 }}>

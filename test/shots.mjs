@@ -42,6 +42,7 @@ try {
   await sl(1500); await shot("2-recent"); await faint("light");
   await click("Phone:"); await sl(300); await shot("8-menu"); await faint("menu"); await ev(`document.querySelector("#phones").hidePopover()`);
   await click("Remove"); await sl(300); await shot("9-remove"); await faint("remove"); await click("Keep"); await click("Folders"); await sl(400); await click("Documents"); await sl(500); await shot("3-files");
+  for (const [n, f] of [["11-pdf", "Report.pdf"], ["12-text", "Notes.txt"], ["13-document", "Report.docx"]]) { await ev(`[...document.querySelectorAll(".rows button")].find(b=>b.textContent.includes("${f}"))?.click()`); await sl(1800); await shot(n); await faint(f); await ev(`document.querySelector("dialog").close()`); await sl(200); }
   await click("Photos"); await sl(700); await ev(`document.querySelector(".grid button:has(em)").click()`); await sl(1500);
   console.log("video:", await ev(`const v=document.querySelector("video"); v.currentTime=20; await new Promise(r=>{v.onseeked=r;setTimeout(r,4000)}); return JSON.stringify({t:v.currentTime,w:v.videoWidth,err:v.error?.message})`)); await shot("4-video");
   await ev(`document.querySelector("dialog").close()`); await click("Share a folder"); await sl(500); await shot("5-share"); await ev(`document.querySelector("dialog").close()`);

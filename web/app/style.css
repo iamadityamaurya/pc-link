@@ -63,3 +63,5 @@ dialog { border:0; color:var(--ink); background:var(--card); padding:0; margin:a
 .menu button { display:flex; align-items:center; gap:14px; width:100%; min-height:72px; padding:10px 12px; border-radius:20px; background:none; text-align:left; } .menu [aria-pressed=true] { background:var(--fill); }
 .ask { width:min(420px,92vw); border-radius:32px; padding:28px; } .ask[open] { display:grid; gap:14px; } .ask h2 { font-size:26px; font-weight:800; letter-spacing:-.02em; overflow-wrap:anywhere; } .ask p { color:var(--soft); } .ask .acts { margin-top:8px; }
 * { scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--soft),transparent 45%) transparent; } ::selection { background:var(--sky); color:var(--dark); }
+.stage iframe { width:100%; height:100%; border:0; border-radius:20px; background:#fff; } .stage .text { color-scheme:light; max-width:1000px; }
+.here { display:grid; justify-items:center; gap:22px; } .here .badge { width:120px; height:140px; border-radius:32px; font-size:26px; } .here button { min-height:56px; padding:0 34px; font-size:19px; } .here p { min-height:1.5em; font-size:17px; color:var(--soft); }
