@@ -94,7 +94,7 @@ class StayService : Service(), ReactInstanceEventListener {
       val open = PendingIntent.getActivity(c, 0, c.packageManager.getLaunchIntentForPackage(c.packageName), PendingIntent.FLAG_IMMUTABLE)
       val give = PendingIntent.getActivity(c, 1, Intent(c, GiveActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_IMMUTABLE)
       val icon = Icon.createWithResource(c, R.drawable.pclink_status)
-      return Notification.Builder(c, CHANNEL).setSmallIcon(icon).setColor(0xFFFF5A1F.toInt()).setContentTitle(text).setContentText("Copied text goes both ways")
+      return Notification.Builder(c, CHANNEL).setSmallIcon(icon).setColor(0xFFA9C7F2.toInt()).setContentTitle(text).setContentText("Copied text goes both ways")
         .setContentIntent(open).setOngoing(true).setShowWhen(false)
         .addAction(Notification.Action.Builder(icon, "Send copied text to PC", give).build()).build()
     }

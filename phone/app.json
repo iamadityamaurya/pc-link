@@ -6,12 +6,13 @@
     "version": "0.1.5",
     "orientation": "default",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#111315",
     "android": {
       "package": "dev.pclink.app",
       "versionCode": 6,
       "adaptiveIcon": {
-        "backgroundColor": "#ff5a1f",
+        "backgroundColor": "#1b2430",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -57,7 +58,8 @@
       "@config-plugins/react-native-webrtc",
       "expo-secure-store",
       "expo-video",
-      "expo-font"
+      "expo-font",
+      "./plugins/start-screen"
     ]
   }
 }
