@@ -6,10 +6,11 @@ import type { Item, LinkState } from './types';
 
 const q = new URLSearchParams(location.search);
 const pic = (n: number) => `data:image/svg+xml,${encodeURIComponent(draw(n))}`;
-const media: Item[] = Array.from({ length: 22 }, (_, i) => ({ name: i % 5 === 2 ? `Clip ${i}.mp4` : `IMG_20${i}.jpg`, path: `/Pictures/${i}`, size: 3.2e6 + i * 1e5, time: 1.79e12 - i * 9e7, kind: i % 5 === 2 ? 'video' : 'image' }));
+const now = Date.now(), ago = (d: number) => now - d * 864e5;
+const media: Item[] = Array.from({ length: 22 }, (_, i) => ({ name: i % 5 === 2 ? `Clip ${i}.mp4` : `IMG_20${i}.jpg`, path: `/Pictures/${i}`, size: 3.2e6 + i * 1e5, time: now - i * 9e7, kind: i % 5 === 2 ? 'video' : 'image' }));
 const tree: Record<string, Item[]> = {
   '/': ['Pictures', 'Films', 'College'].map((name) => ({ name, path: '/' + name, dir: true })),
-  '/College': [{ name: 'Semester 5', path: '/College/Semester 5', dir: true }, { name: 'Assignment 3.pdf', path: '/College/a', size: 1.2e6, time: 1.79e12, kind: 'file' }, { name: 'Lecture 12 recording.mp4', path: '/Pictures/7', size: 1.84e9, time: 1.785e12, kind: 'video' }, { name: 'Notes on operating systems.docx', path: '/College/n', size: 88e3, time: 1.78e12, kind: 'file' }],
+  '/College': [...['Assignments', 'Semester 5'].map((name) => ({ name, path: '/College/' + name, dir: true })), ...([['Timetable.pdf', 1.2e6], ['Notes on operating systems.docx', 88e3], ['Lecture 12 recording.mp4', 1.84e9], ['Lab marks.xlsx', 24e3], ['Group project.pptx', 8.4e6], ['Assignment 3.pdf', 640e3], ['Field trip.zip', 212e6]] as const).map(([name, size], i): Item => ({ name, path: name.endsWith('mp4') ? '/Pictures/7' : '/College/' + name, size, time: ago(i * 2 + 1), kind: name.endsWith('mp4') ? 'video' : 'file' }))],
 };
 export let screenStream: unknown = null;
 export async function start() {
