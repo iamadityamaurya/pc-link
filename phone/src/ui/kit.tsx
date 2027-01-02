@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View, type TextProps } from 'react-native';
+import { Pressable, StyleSheet, Text, View, type TextProps } from 'react-native';
 import Svg, { Path, Text as Word } from 'react-native-svg';
 import { useStore } from '../store';
 import { c, font, typeOf } from '../theme';
@@ -70,7 +70,9 @@ export function Row({ icon, title, more, children, onPress, color = c.ink }: { i
     </Pressable>);
 }
 export function Toggle({ icon, label, more, on, set }: { icon: IconName; label: string; more?: string; on: boolean; set: (on: boolean) => void }) {
-  return <Row icon={icon} title={label} more={more}><Switch accessibilityLabel={label} value={on} onValueChange={set} trackColor={{ true: c.blue, false: c.line }} thumbColor={on ? c.onBlue : '#c9ced3'} {...{ activeThumbColor: c.onBlue }} /></Row>;
+  return <Row icon={icon} title={label} more={more}>
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} hitSlop={12} onPress={() => set(!on)} style={{ width: 48, height: 28, borderRadius: 14, padding: 3, backgroundColor: on ? c.blue : c.line, alignItems: on ? 'flex-end' : 'flex-start' }}><View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: on ? c.onBlue : '#c9ced3' }} /></Pressable>
+  </Row>;
 }
 export function Note({ title, icon, children, action }: { title: string; icon?: IconName; children?: ReactNode; action?: ReactNode }) {
   return <View style={s.note}>{icon && <View style={{ marginBottom: 12 }}><Icon name={icon} color={c.blue} size={44} /></View>}<T kind="head" style={{ textAlign: 'center' }}>{title}</T>{children ? <T soft style={{ textAlign: 'center' }}>{children}</T> : null}{action ? <View style={{ marginTop: 16 }}>{action}</View> : null}</View>;
